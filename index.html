@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台語人情味情境互動教室｜教育部辭典發音直連</title>
+  <style>
+    /* ==========================================================================
+       全域設計系統與變數 (Design Tokens & CJK Ext-B 字體支援)
+       ========================================================================== */
+    :root {
+      --bg-page: #f7f3eb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3ede0;
+      --bg-warm: #fffdf8;
+      --text-main: #222624;
+      --text-muted: #5a635e;
+      --primary: #1b4d3e;
+      --primary-light: #2a6f5a;
+      --primary-bg: #eaf4f0;
+      --accent: #c84b31;
+      --accent-bg: #fdf0ed;
+      --gold: #b47b16;
+      --gold-bg: #fef8e8;
+      --dict-blue: #1a5276;
+      --dict-bg: #ebf5fb;
+      --dict-border: #aed6f1;
+      --border: #e2dacb;
+      --shadow-sm: 0 2px 8px rgba(34, 38, 36, 0.06);
+      --shadow-md: 0 8px 24px rgba(34, 38, 36, 0.09);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-sans: "PingFang TC", "Heiti TC", "Noto Sans TC", "Microsoft JhengHei", "TH-Tshyn-P2", "HanaMinB", "BabelStone Han", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 台灣傳統茄芷袋三色頂部裝飾條 */
+    .gaji-bar {
+      height: 6px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #c84b31 0px, #c84b31 36px,
+        #1b4d3e 36px, #1b4d3e 72px,
+        #1a5276 72px, #1a5276 108px
+      );
+    }
+
+    /* ==========================================================================
+       頂部導覽與狀態列 (Sticky Header)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(27, 77, 62, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.3px;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-bg);
+      border: 1px solid #f0d799;
+      color: #7c5106;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .toggle-btn {
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.off {
+      background: #ffffff;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .sound-test-btn {
+      border: 1px solid #f2c6bb;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .sound-test-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       主版面網格 (Main Container & Responsive Grid)
+       ========================================================================== */
+    .main-container {
+      max-width: 1080px;
+      margin: 16px auto 48px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       五大情境選擇列 (Scenario Selector)
+       ========================================================================== */
+    .scenario-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .scenario-tab {
+      text-align: left;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scenario-tab:hover {
+      border-color: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .scenario-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .scenario-tab-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .scenario-tab-sub {
+      font-size: 11.5px;
+      margin-top: 3px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       學習模式切換與進度條 (Mode Switcher & Progress)
+       ========================================================================== */
+    .workspace-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .mode-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #388e6c);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+
+    /* ==========================================================================
+       對話情境卡片 (NPC Dialogue Box)
+       ========================================================================== */
+    .npc-box {
+      background: var(--bg-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .npc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .npc-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .npc-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gold-bg);
+      border: 2px solid #ecd08c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .npc-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .npc-role {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .speech-bubble {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid #e5dcc9;
+    }
+
+    .tailo-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dict-blue);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .hanzi-line {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .vocab-token {
+      color: var(--primary);
+      border-bottom: 2.5px dashed var(--primary-light);
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+
+    .vocab-token:hover {
+      background: var(--primary-bg);
+    }
+
+    .mandarin-line {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px dashed #d6ccb8;
+    }
+
+    .hidden-line {
+      display: none !important;
+    }
+
+    .word-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .word-pills-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 教育部辭典真人發音膠囊按鈕 */
+    .moe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--dict-bg);
+      color: var(--dict-blue);
+      border: 1px solid var(--dict-border);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .moe-pill:hover {
+      background: #d6eaf8;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       互動選項卡片 (A / B / C 選項與手機版響應式防擠壓排版)
+       ========================================================================== */
+    .prompt-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .option-card:hover {
+      border-color: var(--primary-light);
+      background: var(--bg-warm);
+    }
+
+    .option-card.correct {
+      border-color: #1e8449;
+      background: #eafaf1;
+    }
+
+    .option-card.wrong {
+      border-color: #c0392b;
+      background: #fdedec;
+    }
+
+    .option-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .option-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .option-card.correct .option-badge {
+      background: #1e8449;
+      color: #ffffff;
+    }
+
+    .option-card.wrong .option-badge {
+      background: #c0392b;
+      color: #ffffff;
+    }
+
+    .option-texts {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .option-tailo {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--dict-blue);
+      margin-bottom: 2px;
+      word-break: break-word;
+    }
+
+    .option-hanzi {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .option-mandarin {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .option-right {
+      flex-shrink: 0;
+    }
+
+    /* 手機窄螢幕自適應：將發音按鈕獨立排在華語翻譯下方，絕不擠壓台語文字 */
+    @media (max-width: 600px) {
+      .option-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .option-right {
+        padding-left: 41px;
+        display: flex;
+        justify-content: flex-start;
+      }
+    }
+
+    /* ==========================================================================
+       作答回饋區 (Feedback Banner)
+       ========================================================================== */
+    .feedback-box {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 2px solid #1e8449;
+      background: #eafaf1;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .feedback-box.wrong-fb {
+      border-color: #d35400;
+      background: #fef5e7;
+    }
+
+    .feedback-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #145a32;
+      margin-bottom: 6px;
+    }
+
+    .feedback-box.wrong-fb .feedback-title {
+      color: #a04000;
+    }
+
+    .feedback-desc {
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    .next-btn {
+      margin-top: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(27, 77, 62, 0.25);
+    }
+
+    .next-btn:hover {
+      background: var(--primary-light);
+    }
+
+    /* ==========================================================================
+       過關結算畫面 (Completion Card)
+       ========================================================================== */
+    .complete-card {
+      text-align: center;
+      padding: 26px 16px;
+      background: var(--bg-warm);
+      border: 2px solid #ecd08c;
+      border-radius: var(--radius-lg);
+    }
+
+    .complete-emoji {
+      font-size: 46px;
+      margin-bottom: 8px;
+    }
+
+    .complete-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .complete-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       AI 自由實戰模擬區 (AI Roleplay Chat)
+       ========================================================================== */
+    .chat-window {
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      max-height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    .chat-msg.npc {
+      align-self: flex-start;
+      background: var(--bg-subtle);
+      border: 1px solid #dfd5c2;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chat-msg.user .option-tailo {
+      color: #bfe3d7;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      background: var(--primary-bg);
+      color: var(--primary);
+      border: 1px solid #b8d8cd;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .chat-send-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0 16px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       3D 隨身單字卡 (3D Flip Flashcards)
+       ========================================================================== */
+    .flashcard-stage {
+      perspective: 1000px;
+      margin: 10px 0 14px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 210px;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flashcard-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--bg-warm);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: var(--primary-bg);
+      border-color: #b7d7cc;
+    }
+
+    .fc-word {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .fc-tailo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dict-blue);
+      margin-bottom: 10px;
+    }
+
+    .fc-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       右側／下方 詞彙解析放大鏡與收藏單字本 (Vocabulary Inspector)
+       ========================================================================== */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inspector-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .inspector-header h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .inspector-header span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .vocab-detail-box {
+      background: var(--bg-warm);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .vd-word {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .vd-tailo {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dict-blue);
+      margin: 2px 0 6px;
+    }
+
+    .vd-tones {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .vd-meaning {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .vd-tip {
+      background: var(--gold-bg);
+      border: 1px solid #f0d799;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #6b4505;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .vd-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vd-dict-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--dict-bg);
+      color: var(--dict-blue);
+      border: 1.5px solid var(--dict-border);
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .vd-save-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vd-save-btn.saved {
+      background: #1e8449;
+    }
+
+    .saved-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .saved-tag {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-tag:hover {
+      background: var(--primary-bg);
+      border-color: var(--primary-light);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="gaji-bar"></div>
+
+  <!-- 頂部導覽與控制列 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-badge">台</div>
+        <div class="brand-text">
+          <h1>台語人情味情境互動教室</h1>
+          <p>買早頓・去病院・街仔邊問路・踅夜市・傳統菜市仔｜教育部辭典發音直連</p>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="stat-pill">✨ 氣口值 <span id="exp-val">0</span> EXP ｜ 🔥 連擊 <span id="streak-val">0</span></div>
+        <button type="button" class="toggle-btn" data-action="toggle-tailo" id="btn-tailo">臺羅拼音：開</button>
+        <button type="button" class="toggle-btn" data-action="toggle-mandarin" id="btn-mandarin">華語對照：開</button>
+        <button type="button" class="toggle-btn" data-action="toggle-sound" id="btn-sound">音效：開</button>
+        <button type="button" class="sound-test-btn" data-action="test-sound">🔔 測試音效</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主學習區 -->
+  <main class="main-container">
+    <!-- 左側主互動區 -->
+    <section>
+      <div class="scenario-list" id="scenario-list"></div>
+
+      <div class="workspace-card">
+        <div class="mode-bar">
+          <button type="button" class="mode-btn active" data-action="set-mode" data-mode="quiz" id="mode-quiz">🎯 情境闖關（5 回合）</button>
+          <button type="button" class="mode-btn" data-action="set-mode" data-mode="chat" id="mode-chat">🤖 AI 自由實戰</button>
+          <button type="button" class="mode-btn" data-action="set-mode" data-mode="cards" id="mode-cards">🗂️ 隨身單字卡</button>
+        </div>
+
+        <div id="workspace-body"></div>
+      </div>
+    </section>
+
+    <!-- 右側詞彙解析放大鏡與收藏單字本 -->
+    <aside class="side-column">
+      <div class="inspector-card">
+        <div class="inspector-header">
+          <h2>🔍 詞彙解析放大鏡</h2>
+          <span>點擊對話詞彙查詢</span>
+        </div>
+        <div id="inspector-body"></div>
+      </div>
+
+      <div class="inspector-card">
+        <div class="inspector-header">
+          <h2>📒 我的收藏單字 (<span id="saved-count">0</span>)</h2>
+          <span>點擊複習</span>
+        </div>
+        <div class="saved-tags" id="saved-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 雙引擎即時音效系統 (WAV Data URI + Web Audio API 備援)
+         ======================================================================== */
+      var soundEnabled = true;
+      var audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx();
+          }
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      // 產生嵌入式 WAV Base64 音效以確保行動裝置瀏覽器穩定發聲
+      function buildWavDataUri(freqs, durSec, volume) {
+        var sampleRate = 22050;
+        var numSamples = Math.floor(sampleRate * durSec);
+        var buffer = new ArrayBuffer(44 + numSamples * 2);
+        var view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (var i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        }
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, numSamples * 2, true);
+
+        var segLen = Math.floor(numSamples / freqs.length);
+        for (var s = 0; s < numSamples; s++) {
+          var idx = Math.min(freqs.length - 1, Math.floor(s / segLen));
+          var f = freqs[idx];
+          var localT = (s % segLen) / segLen;
+          var env = Math.sin(Math.PI * Math.min(1, localT * 1.1));
+          var sample = Math.sin(2 * Math.PI * f * (s / sampleRate)) * env * volume;
+          var intSample = Math.max(-32768, Math.min(32767, Math.floor(sample * 32767)));
+          view.setInt16(44 + s * 2, intSample, true);
+        }
+
+        var bytes = new Uint8Array(buffer);
+        var binary = "";
+        for (var b = 0; b < bytes.length; b++) {
+          binary += String.fromCharCode(bytes[b]);
+        }
+        return "data:audio/wav;base64," + window.btoa(binary);
+      }
+
+      var correctWavUri = buildWavDataUri([523.25, 659.25, 783.99, 1046.5], 0.36, 0.35);
+      var wrongWavUri = buildWavDataUri([261.63, 220.0], 0.34, 0.3);
+
+      function playToneSequence(notes) {
+        try {
+          var ctx = getAudioContext();
+          if (!ctx) return;
+          var now = ctx.currentTime;
+          for (var i = 0; i < notes.length; i++) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = notes[i].type || "triangle";
+            osc.frequency.setValueAtTime(notes[i].freq, now + notes[i].start);
+            gain.gain.setValueAtTime(0.001, now + notes[i].start);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + notes[i].start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + notes[i].start + notes[i].dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + notes[i].start);
+            osc.stop(now + notes[i].start + notes[i].dur + 0.02);
+          }
+        } catch (e) {}
+      }
+
+      function playSound(isCorrect) {
+        if (!soundEnabled) return;
+        try {
+          var audio = new Audio(isCorrect ? correctWavUri : wrongWavUri);
+          audio.volume = 0.7;
+          var p = audio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {});
+          }
+        } catch (e) {}
+
+        if (isCorrect) {
+          playToneSequence([
+            { freq: 523.25, start: 0.00, dur: 0.14, type: "triangle" },
+            { freq: 659.25, start: 0.08, dur: 0.14, type: "triangle" },
+            { freq: 783.99, start: 0.16, dur: 0.24, type: "triangle" }
+          ]);
+        } else {
+          playToneSequence([
+            { freq: 277.18, start: 0.00, dur: 0.16, type: "sine" },
+            { freq: 220.00, start: 0.14, dur: 0.24, type: "sine" }
+          ]);
+        }
+      }
+
+      /* ========================================================================
+         2. 教育部《臺灣台語常用詞辭典》精準詞目資料庫 (VOCAB_DB)
+         ======================================================================== */
+      function getMoeUrl(headword) {
+        return "https://sutian.moe.edu.tw/zh-hant/tshiau/?lui=tai_su&tsha=" + encodeURIComponent(headword);
+      }
+
+      var VOCAB_DB = {
+        "𠢕早": {
+          word: "𠢕早",
+          moeQuery: "𠢕早",
+          tailo: "gâu-tsá",
+          tones: "gâu（第5聲陽平）・tsá（第2聲陰上）",
+          meaning: "早安（早上見面問候語）",
+          tip: "教育部辭典正字寫作「𠢕早」，字面意思是「你真早起、真勤勞」，充滿台灣人情味！"
+        },
+        "菜頭粿": {
+          word: "菜頭粿",
+          moeQuery: "菜頭粿",
+          tailo: "tshài-thâu-kué",
+          tones: "tshài（第3聲陰去）・thâu（第5聲陽平）・kué（第2聲陰上）",
+          meaning: "蘿蔔糕",
+          tip: "白蘿蔔台語叫「菜頭（tshài-thâu）」，傳統早餐店必點的經典主食。"
+        },
+        "卵餅": {
+          word: "卵餅",
+          moeQuery: "卵餅",
+          tailo: "nn̄g-piánn",
+          tones: "nn̄g（第7聲陽去）・piánn（第2聲陰上）",
+          meaning: "蛋餅",
+          tip: "蛋在台語正字寫作「卵（nn̄g）」，例如「卵餅」、「荷包卵」。"
+        },
+        "豆奶": {
+          word: "豆奶",
+          moeQuery: "豆奶",
+          tailo: "tāu-ling",
+          tones: "tāu（第7聲陽去）・ling（第1聲陰平）",
+          meaning: "豆漿",
+          tip: "「豆奶」是道地台語說法，點熱豆漿可說「燒的豆奶（sio--ê tāu-ling）」。"
+        },
+        "佇遮食": {
+          word: "佇遮食",
+          moeQuery: "遮",
+          tailo: "tī tsia tsia̍h",
+          tones: "tī（第7聲陽去）・tsia（第1聲陰平）・tsia̍h（第8聲陽入）",
+          meaning: "在這裡吃（內用）",
+          tip: "「佇遮（tī tsia）」是在這裡的意思，教育部辭典對應核心詞目為「遮」。"
+        },
+        "紮走": {
+          word: "紮走",
+          moeQuery: "紮",
+          tailo: "tsah-tsáu",
+          tones: "tsah（第4聲陰入）・tsáu（第2聲陰上）",
+          meaning: "外帶（帶走）",
+          tip: "買餐點選擇外帶時，說「欲紮走（beh tsah-tsáu）」最道地！"
+        },
+        "偌濟錢": {
+          word: "偌濟錢",
+          moeQuery: "偌濟",
+          tailo: "guā-tsē tsînn",
+          tones: "guā（第7聲陽去）・tsē（第7聲陽去）・tsînn（第5聲陽平）",
+          meaning: "多少錢",
+          tip: "「偌濟（guā-tsē）」就是「多少」，問價格萬用句：「請問攏總偌濟錢？」"
+        },
+        "勞力": {
+          word: "勞力",
+          moeQuery: "勞力",
+          tailo: "lô-la̍t",
+          tones: "lô（第5聲陽平）・la̍t（第8聲陽入）",
+          meaning: "謝謝、辛苦了（表達感謝）",
+          tip: "對辛苦服務我們的店家或長輩說「勞力（lô-la̍t）」，比一般謝謝更有溫度。"
+        },
+        "掛號": {
+          word: "掛號",
+          moeQuery: "掛號",
+          tailo: "kuà-hō",
+          tones: "kuà（第3聲陰去）・hō（第7聲陽去）",
+          meaning: "掛號（看診登記）",
+          tip: "到診所或醫院櫃檯辦理看診登記，直接說「我欲掛號」。"
+        },
+        "健保卡": {
+          word: "健保卡",
+          moeQuery: "健保卡",
+          tailo: "kiān-pó-khah",
+          tones: "kiān（第7聲陽去）・pó（第2聲陰上）・khah（第4聲陰入）",
+          meaning: "健保卡",
+          tip: "看診必備證件，遞給護理師時說「這是我的健保卡」。"
+        },
+        "無爽快": {
+          word: "無爽快",
+          moeQuery: "無爽快",
+          tailo: "bô sóng-khuài",
+          tones: "bô（第5聲陽平）・sóng（第2聲陰上）・khuài（第3聲陰去）",
+          meaning: "身體不舒服",
+          tip: "台語說人「無爽快」通常指身體微恙、不舒服。"
+        },
+        "嗽": {
+          word: "嗽",
+          moeQuery: "嗽",
+          tailo: "sàu",
+          tones: "sàu（第3聲陰去）",
+          meaning: "咳嗽",
+          tip: "一直咳嗽可說「一直嗽（it-ti̍t sàu）」或「嗽袂停（sàu bē thîng）」。"
+        },
+        "發燒": {
+          word: "發燒",
+          moeQuery: "發燒",
+          tailo: "huat-sio",
+          tones: "huat（第4聲陰入）・sio（第1聲陰平）",
+          meaning: "發燒",
+          tip: "有點發燒可說「有淡薄仔發燒（ū tām-po̍h-á huat-sio）」。"
+        },
+        "腹肚": {
+          word: "腹肚",
+          moeQuery: "腹肚",
+          tailo: "pak-tóo",
+          tones: "pak（第4聲陰入）・tóo（第2聲陰上）",
+          meaning: "肚子",
+          tip: "肚子痛在台語中說「腹肚疼（pak-tóo thiànn）」。"
+        },
+        "落屎": {
+          word: "落屎",
+          moeQuery: "落屎",
+          tailo: "làu-sái",
+          tones: "làu（第3聲陰去）・sái（第2聲陰上）",
+          meaning: "拉肚子、腹瀉",
+          tip: "看腸胃科時常用詞彙，醫師常問「有落屎無？（有沒有拉肚子？）」。"
+        },
+        "會記得": {
+          word: "會記得",
+          moeQuery: "會記得",
+          tailo: "ē-kì-tit",
+          tones: "ē（第7聲陽去）・kì（第3聲陰去）・tit（第4聲陰入）",
+          meaning: "記得",
+          tip: "提醒人要記得某件事，台語自然口語說「愛會記得（ài ē-kì-tit）」。"
+        },
+        "藥仔": {
+          word: "藥仔",
+          moeQuery: "藥仔",
+          tailo: "io̍h-á",
+          tones: "io̍h（第8聲陽入）・á（第2聲陰上）",
+          meaning: "藥、藥品",
+          tip: "吃藥在台語說「食藥仔（tsia̍h io̍h-á）」，三餐飯後吃藥則是「三頓飯後食藥仔」。"
+        },
+        "滾水": {
+          word: "滾水",
+          moeQuery: "滾水",
+          tailo: "kún-tsuí",
+          tones: "kún（第2聲陰上）・tsuí（第2聲陰上）",
+          meaning: "開水",
+          tip: "「燒滾水（sio-kún-tsuí）」指熱／溫開水，「加啉燒滾水」就是多喝溫熱開水。"
+        },
+        "歇睏": {
+          word: "歇睏",
+          moeQuery: "歇睏",
+          tailo: "hioh-khùn",
+          tones: "hioh（第4聲陰入）・khùn（第3聲陰去）",
+          meaning: "休息",
+          tip: "關心親友多休息，常說「愛加歇睏（ài ke hioh-khùn）」。"
+        },
+        "護理師": {
+          word: "護理師",
+          moeQuery: "護理師",
+          tailo: "hōo-lí-su",
+          tones: "hōo（第7聲陽去）・lí（第2聲陰上）・su（第1聲陰平）",
+          meaning: "護理師",
+          tip: "領藥後向護理人員道謝，說「多謝護理師！」親切又有禮貌。"
+        },
+        "歹勢": {
+          word: "歹勢",
+          moeQuery: "歹勢",
+          tailo: "pháinn-sè",
+          tones: "pháinn（第2聲陰上）・sè（第3聲陰去）",
+          meaning: "不好意思",
+          tip: "在街頭向長輩問路，先喊一聲「阿伯歹勢」立刻拉近距離。"
+        },
+        "借問": {
+          word: "借問",
+          moeQuery: "借問",
+          tailo: "tsioh-mn̄g",
+          tones: "tsioh（第4聲陰入）・mn̄g（第7聲陽去）",
+          meaning: "請問一下",
+          tip: "問路禮貌開場白：「歹勢，借問一下（pháinn-sè, tsioh-mn̄g--tsi̍t-ē）」。"
+        },
+        "直直": {
+          word: "直直",
+          moeQuery: "直直",
+          tailo: "ti̍t-ti̍t",
+          tones: "ti̍t（第8聲陽入）・ti̍t（第8聲陽入）",
+          meaning: "一直、筆直地",
+          tip: "指路時「直直行（ti̍t-ti̍t kiânn）」就是一直往前走。"
+        },
+        "青紅燈": {
+          word: "青紅燈",
+          moeQuery: "青紅燈",
+          tailo: "tshinn-âng-ting",
+          tones: "tshinn（第1聲陰平）・âng（第5聲陽平）・ting（第1聲陰平）",
+          meaning: "紅綠燈",
+          tip: "台語將紅綠燈稱為「青紅燈（tshinn-âng-ting）」，是報路必備地標詞。"
+        },
+        "閣來": {
+          word: "閣來",
+          moeQuery: "閣來",
+          tailo: "koh-lâi",
+          tones: "koh（第4聲陰入）・lâi（第5聲陽平）",
+          meaning: "接下來、然後",
+          tip: "追問路線下一步時，說「閣來咧？（koh-lâi--leh?）」最道地。"
+        },
+        "倒手爿": {
+          word: "倒手爿",
+          moeQuery: "倒手爿",
+          tailo: "tò-tshiú-pîng",
+          tones: "tò（第3聲陰去）・tshiú（第2聲陰上）・pîng（第5聲陽平）",
+          meaning: "左邊",
+          tip: "左轉在台語中說「斡倒手爿（uat tò-tshiú-pîng）」。"
+        },
+        "正手爿": {
+          word: "正手爿",
+          moeQuery: "正手爿",
+          tailo: "tsiànn-tshiú-pîng",
+          tones: "tsiànn（第3聲陰去）・tshiú（第2聲陰上）・pîng（第5聲陽平）",
+          meaning: "右邊",
+          tip: "右轉則是「斡正手爿（uat tsiànn-tshiú-pîng）」。"
+        },
+        "便所": {
+          word: "便所",
+          moeQuery: "便所",
+          tailo: "piān-sóo",
+          tones: "piān（第7聲陽去）・sóo（第2聲陰上）",
+          meaning: "廁所、洗手間",
+          tip: "在外找洗手間，有禮貌地問「請問便所佇佗位？（Tshiánn-mn̄g piān-sóo tī tó-uī?）」。"
+        },
+        "蚵仔煎": {
+          word: "蚵仔煎",
+          moeQuery: "蚵仔煎",
+          tailo: "ô-á-tsian",
+          tones: "ô（第5聲陽平）・á（第2聲陰上）・tsian（第1聲陰平）",
+          meaning: "蚵仔煎",
+          tip: "台灣夜市代表性小吃，注意「蚵（ô）」唸第 5 聲陽平。"
+        },
+        "紲喙": {
+          word: "紲喙",
+          moeQuery: "紲喙",
+          tailo: "suà-tshuì",
+          tones: "suà（第3聲陰去）・tshuì（第3聲陰去）",
+          meaning: "順口、讓人一口接一口停不下來",
+          tip: "「會紲喙（ē suà-tshuì）」形容食物非常順口刷嘴，越吃越想吃！"
+        },
+        "臭豆腐": {
+          word: "臭豆腐",
+          moeQuery: "臭豆腐",
+          tailo: "tshàu-tāu-hū",
+          tones: "tshàu（第3聲陰去）・tāu（第7聲陽去）・hū（第7聲陽去）",
+          meaning: "臭豆腐",
+          tip: "外酥內嫩的臭豆腐，台語「豆腐」讀作 `tāu-hū`。"
+        },
+        "薟": {
+          word: "薟",
+          moeQuery: "薟",
+          tailo: "hiam",
+          tones: "hiam（第1聲陰平）",
+          meaning: "辣",
+          tip: "台語「辣」的正字是「薟（hiam）」，點微辣時說「小可仔薟（sió-khuá-á hiam）」。"
+        },
+        "芫荽": {
+          word: "芫荽",
+          moeQuery: "芫荽",
+          tailo: "iân-sui",
+          tones: "iân（第5聲陽平）・sui（第1聲陰平）",
+          meaning: "香菜",
+          tip: "香菜在台語正字寫作「芫荽（iân-sui）」，不加香菜說「莫摻芫荽（mài tsham iân-sui）」。"
+        },
+        "邊仔": {
+          word: "邊仔",
+          moeQuery: "邊仔",
+          tailo: "pinn-á",
+          tones: "pinn（第1聲陰平）・á（第2聲陰上）",
+          meaning: "旁邊",
+          tip: "指旁邊的攤位或店家，台語道地說法是「邊仔（pinn-á）」。"
+        },
+        "木瓜": {
+          word: "木瓜",
+          moeQuery: "木瓜",
+          tailo: "bo̍k-kue",
+          tones: "bo̍k（第8聲陽入）・kue（第1聲陰平）",
+          meaning: "木瓜",
+          tip: "夜市現打果汁「木瓜牛奶」台語唸作 `bo̍k-kue gû-ling`。"
+        },
+        "做生理": {
+          word: "做生理",
+          moeQuery: "做生理",
+          tailo: "tsò-sing-lí",
+          tones: "tsò（第3聲陰去）・sing（第1聲陰平）・lí（第2聲陰上）",
+          meaning: "做生意",
+          tip: "誇獎老闆很會做生意、態度親切，說「頭家𠢕做生理！」讓人聽了心花開。"
+        },
+        "踅": {
+          word: "踅",
+          moeQuery: "踅",
+          tailo: "se̍h",
+          tones: "se̍h（第8聲陽入）",
+          meaning: "逛、繞行",
+          tip: "「逛菜市場」叫「踅菜市仔（se̍h tshài-tshī-á）」，「逛夜市」叫「踅夜市（se̍h iā-tshī）」。"
+        },
+        "頭家娘": {
+          word: "頭家娘",
+          moeQuery: "頭家娘",
+          tailo: "thâu-ke-niû",
+          tones: "thâu（第5聲陽平）・ke（第1聲陰平）・niû（第5聲陽平）",
+          meaning: "老闆娘",
+          tip: "走進菜市場先親切喊聲「頭家娘𠢕早！」，買菜立刻充滿人情味。"
+        },
+        "高麗菜": {
+          word: "高麗菜",
+          moeQuery: "高麗菜",
+          tailo: "ko-lê-tshài",
+          tones: "ko（第1聲陰平）・lê（第5聲陽平）・tshài（第3聲陰去）",
+          meaning: "高麗菜",
+          tip: "買一顆高麗菜，量詞用「粒（lia̍p）」：「一粒高麗菜（tsi̍t lia̍p ko-lê-tshài）」。"
+        },
+        "蕹菜": {
+          word: "蕹菜",
+          moeQuery: "蕹菜",
+          tailo: "ìng-tshài",
+          tones: "ìng（第3聲陰去）・tshài（第3聲陰去）",
+          meaning: "空心菜",
+          tip: "空心菜的台語正字是「蕹菜（ìng-tshài）」，買兩把說「兩把蕹菜（nn̄g pé ìng-tshài）」。"
+        },
+        "茈": {
+          word: "茈",
+          moeQuery: "茈",
+          tailo: "tsínn",
+          tones: "tsínn（第2聲陰上）",
+          meaning: "鮮嫩、新鮮（形容蔬果水靈鮮嫩）",
+          tip: "誇讚青菜看起來非常鮮嫩水靈，台語道地說法是「有樣誠茈（ū-iūnn tsiânn tsínn）」！"
+        },
+        "王梨": {
+          word: "王梨",
+          moeQuery: "王梨",
+          tailo: "ông-lâi",
+          tones: "ông（第5聲陽平）・lâi（第5聲陽平）",
+          meaning: "鳳梨",
+          tip: "鳳梨在台語正字寫作「王梨（ông-lâi）」，象徵好運旺旺來。"
+        },
+        "蓮霧": {
+          word: "蓮霧",
+          moeQuery: "蓮霧",
+          tailo: "lián-bū",
+          tones: "lián（第2聲陰上）・bū（第7聲陽去）",
+          meaning: "蓮霧",
+          tip: "台灣經典多汁水果「蓮霧（lián-bū）」，注意第二字讀陽去聲。"
+        },
+        "俗": {
+          word: "俗",
+          moeQuery: "俗",
+          tailo: "sio̍k",
+          tones: "sio̍k（第8聲陽入）",
+          meaning: "便宜",
+          tip: "台語「便宜」說「俗（sio̍k）」，向老闆娘撒嬌講價：「算較俗好無？」"
+        },
+        "銀角仔": {
+          word: "銀角仔",
+          moeQuery: "銀角仔",
+          tailo: "gîn-kak-á",
+          tones: "gîn（第5聲陽平）・kak（第4聲陰入）・á（第2聲陰上）",
+          meaning: "零錢、硬幣",
+          tip: "菜市場買菜自備硬幣零錢「銀角仔」，老闆娘最歡喜！"
+        }
+      };
+
+      /* ========================================================================
+         3. 五大生活情境劇本 (每情境嚴格 5 回合、每回合嚴格 3 個選項)
+         ======================================================================== */
+      var SCENARIOS = [
+        {
+          id: "breakfast",
+          title: "🥣 買早頓",
+          subtitle: "阿珠姨｜菜頭粿、卵餅、佇遮食",
+          npcName: "熱情早餐店阿珠姨",
+          npcRole: "溫暖親切的傳統早餐店老闆娘",
+          npcEmoji: "👩‍🍳",
+          flashcards: ["𠢕早", "菜頭粿", "卵餅", "豆奶", "佇遮食", "紮走", "偌濟錢", "勞力"],
+          starterChips: [
+            "阿珠姨𠢕早！",
+            "欲一份菜頭粿、一塊卵餅。",
+            "佇遮食，勞力！",
+            "請問攏總偌濟錢？"
+          ],
+          rounds: [
+            {
+              npcTailo: "Gâu-tsá! Kin-á-ji̍t beh tsia̍h siánn-mih?",
+              npcHanzi: "𠢕早！今仔日欲食啥物？",
+              npcMandarin: "早安！今天要吃什麼？",
+              npcWords: ["𠢕早"],
+              prompt: "👉 第 1 回合（早起問候）：走進早餐店，用最道地的台語向阿珠姨問早：",
+              options: [
+                {
+                  tailo: "A-tsu-î gâu-tsá! Kin-á-ji̍t seng-lí bē-bái--ooh!",
+                  hanzi: "阿珠姨𠢕早！今仔日生理袂䆀喔！",
+                  mandarin: "阿珠姨早安！今天生意不錯喔！",
+                  dictWord: "𠢕早",
+                  isCorrect: true,
+                  feedback: "真有台語氣口！「𠢕早（gâu-tsá）」字面是誇獎對方早起勤勞，讓老闆娘聽了超開心！"
+                },
+                {
+                  tailo: "Pháinn-sè, tsioh-mn̄g piān-sóo tī tó-uī?",
+                  hanzi: "歹勢，借問便所佇佗位？",
+                  mandarin: "不好意思，請問廁所在哪裡？",
+                  dictWord: "便所",
+                  isCorrect: false,
+                  feedback: "阿珠姨正熱情跟你問早呢！先用「𠢕早（gâu-tsá）」向老闆娘打招呼吧。"
+                },
+                {
+                  tailo: "Guá ū gîn-kak-á, gōo-tsa̍p khoo hōo lí.",
+                  hanzi: "我有銀角仔，五十箍予你。",
+                  mandarin: "我有零錢，五十元給你。",
+                  dictWord: "銀角仔",
+                  isCorrect: false,
+                  feedback: "還沒點餐就先掏零錢啦！先用「𠢕早」跟阿珠姨問聲早安吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Hó--ah! Lán tsia ū tshài-thâu-kué, nn̄g-piánn, koh ū sio--ê tāu-ling.",
+              npcHanzi: "好矣！咱遮有菜頭粿、卵餅，閣有燒的豆奶。",
+              npcMandarin: "好啊！我們這裡有蘿蔔糕、蛋餅，還有熱豆漿。",
+              npcWords: ["菜頭粿", "卵餅", "豆奶"],
+              prompt: "👉 第 2 回合（點台式早點）：向阿珠姨點「一份蘿蔔糕、一塊蛋餅和一杯熱豆漿」：",
+              options: [
+                {
+                  tailo: "Guá beh tsi̍t hūn tshài-thâu-kué, tsi̍t tè nn̄g-piánn, tsi̍t pue sio--ê tāu-ling.",
+                  hanzi: "我欲一份菜頭粿、一塊卵餅、一杯燒的豆奶。",
+                  mandarin: "我要一份蘿蔔糕、一塊蛋餅、一杯熱豆漿。",
+                  dictWord: "菜頭粿",
+                  isCorrect: true,
+                  feedback: "點餐超流利！「菜頭粿」、「卵餅」搭配「燒的豆奶」是最經典的台式早頓組合！"
+                },
+                {
+                  tailo: "Thâu-ke, guá beh tsi̍t hūn ô-á-tsian, tsi̍t hūn tshàu-tāu-hū.",
+                  hanzi: "頭家，我欲一份蚵仔煎、一份臭豆腐。",
+                  mandarin: "老闆，我要一份蚵仔煎、一份臭豆腐。",
+                  dictWord: "蚵仔煎",
+                  isCorrect: false,
+                  feedback: "蚵仔煎跟臭豆腐是逛夜市才點的啦！早餐店要點「菜頭粿」跟「卵餅」喔。"
+                },
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "掛號",
+                  isCorrect: false,
+                  feedback: "這裡是早餐店不是診所喔！試著點「菜頭粿」跟「卵餅」吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Beh tī tsia tsia̍h ia̍h-sī tsah-tsáu?",
+              npcHanzi: "欲佇遮食抑是紮走？",
+              npcMandarin: "要在這裡吃還是外帶？",
+              npcWords: ["佇遮食", "紮走"],
+              prompt: "👉 第 3 回合（內用外帶）：告訴阿珠姨你要「在這裡吃（內用），謝謝！」：",
+              options: [
+                {
+                  tailo: "Tī tsia tsia̍h, lô-la̍t!",
+                  hanzi: "佇遮食，勞力！",
+                  mandarin: "在這裡吃（內用），謝謝！",
+                  dictWord: "佇遮食",
+                  isCorrect: true,
+                  feedback: "滿分！「佇遮食（tī tsia tsia̍h）」＝在這裡吃，加上「勞力（lô-la̍t）」人情味十足！"
+                },
+                {
+                  tailo: "Kàu tshinn-âng-ting uat tò-tshiú-pîng.",
+                  hanzi: "到青紅燈斡倒手爿。",
+                  mandarin: "到紅綠燈左轉。",
+                  dictWord: "青紅燈",
+                  isCorrect: false,
+                  feedback: "阿珠姨在問你要內用還是外帶喔！內用要說「佇遮食」。"
+                },
+                {
+                  tailo: "Guá beh tsi̍t lia̍p ko-lê-tshài, nn̄g pé ìng-tshài.",
+                  hanzi: "我欲一粒高麗菜、兩把蕹菜。",
+                  mandarin: "我要一顆高麗菜、兩把空心菜。",
+                  dictWord: "高麗菜",
+                  isCorrect: false,
+                  feedback: "這是菜市場買青菜的台詞啦！告訴阿珠姨「佇遮食，勞力！」吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Lóng hó--ah!",
+              npcHanzi: "攏好矣！",
+              npcMandarin: "都好了！",
+              npcWords: [],
+              prompt: "👉 第 4 回合（準備帶走結帳）：準備離開前，向阿珠姨禮貌詢問總共多少錢：",
+              options: [
+                {
+                  tailo: "Tshiánn-mn̄g lóng-tsóng guā-tsē tsînn?",
+                  hanzi: "請問攏總偌濟錢？",
+                  mandarin: "請問總共多少錢？",
+                  dictWord: "偌濟錢",
+                  isCorrect: true,
+                  feedback: "太標準了！「攏總偌濟錢（lóng-tsóng guā-tsē tsînn）」是台灣全島通用的結帳神句！"
+                },
+                {
+                  tailo: "Sió-khuá-á hiam tiō hó, mài tsham iân-sui.",
+                  hanzi: "小可仔薟就好，莫摻芫荽。",
+                  mandarin: "微辣就好，不要加香菜。",
+                  dictWord: "芫荽",
+                  isCorrect: false,
+                  feedback: "餐點都做好準備結帳囉！要問總共多少錢，請說「請問攏總偌濟錢？」。"
+                },
+                {
+                  tailo: "Guá it-ti̍t sàu, koh ū tām-po̍h-á huat-sio.",
+                  hanzi: "我一直嗽，閣有淡薄仔發燒。",
+                  mandarin: "我一直咳嗽，還有點發燒。",
+                  dictWord: "發燒",
+                  isCorrect: false,
+                  feedback: "這是看醫生的症狀描述喔！問價格要說「請問攏總偌濟錢？」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Lóng-tsóng peh-tsa̍p khoo, to-siā!",
+              npcHanzi: "攏總八十箍，多謝！",
+              npcMandarin: "總共八十元，謝謝！",
+              npcWords: [],
+              prompt: "👉 第 5 回合（付款道謝）：遞出八十元並親切向阿珠姨道謝：",
+              options: [
+                {
+                  tailo: "Peh-tsa̍p khoo hōo lí, lô-la̍t!",
+                  hanzi: "八十箍予你，勞力！",
+                  mandarin: "八十元給你，謝謝！",
+                  dictWord: "勞力",
+                  isCorrect: true,
+                  feedback: "恭喜完成「買早頓」關卡！把錢交給老闆時說「八十箍予你，勞力！」既自然又有禮貌。"
+                },
+                {
+                  tailo: "A-peh pháinn-sè, tsioh-mn̄g--tsi̍t-ē.",
+                  hanzi: "阿伯歹勢，借問一下。",
+                  mandarin: "阿伯不好意思，請問一下。",
+                  dictWord: "借問",
+                  isCorrect: false,
+                  feedback: "結帳道別時用不到問路開場白喔，說「八十箍予你，勞力！」最道地。"
+                },
+                {
+                  tailo: "Koh-lâi--leh? Ài uat tó tsi̍t-pîng?",
+                  hanzi: "閣來咧？愛斡佗一爿？",
+                  mandarin: "然後呢？要轉哪一邊？",
+                  dictWord: "閣來",
+                  isCorrect: false,
+                  feedback: "這是問路追問方向的話喔！付錢給阿珠姨請說「八十箍予你，勞力！」。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "hospital",
+          title: "🏥 去病院",
+          subtitle: "診所醫師｜健保卡、落屎、愛會記得",
+          npcName: "社區診所醫師與護理師",
+          npcRole: "細心親切的社區診所醫療團隊",
+          npcEmoji: "🩺",
+          flashcards: ["掛號", "健保卡", "無爽快", "嗽", "發燒", "腹肚", "落屎", "會記得", "藥仔", "滾水", "歇睏", "護理師"],
+          starterChips: [
+            "你好，我欲掛號，這是我的健保卡。",
+            "我一直嗽，閣有淡薄仔發燒。",
+            "腹肚小可仔疼，規身軀無力。",
+            "多謝護理師！"
+          ],
+          rounds: [
+            {
+              npcTailo: "Gâu-tsá! Tshiánn-mn̄g beh khuànn-pēnn--bô?",
+              npcHanzi: "𠢕早！請問欲看病無？",
+              npcMandarin: "早安！請問要看病嗎？",
+              npcWords: ["𠢕早"],
+              prompt: "👉 第 1 回合（櫃檯掛號）：來到診所櫃檯，遞出健保卡並表明要掛號：",
+              options: [
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "掛號",
+                  isCorrect: true,
+                  feedback: "非常清楚！「掛號（kuà-hō）」與「健保卡（kiān-pó-khah）」在全台灣診所都超實用。"
+                },
+                {
+                  tailo: "Thâu-ke-niû sǹg khah sio̍k hó--bô?",
+                  hanzi: "頭家娘算較俗好無？",
+                  mandarin: "老闆娘算便宜一點好嗎？",
+                  dictWord: "俗",
+                  isCorrect: false,
+                  feedback: "看病掛號不能殺價啦！要遞出「健保卡」說「我欲掛號」。"
+                },
+                {
+                  tailo: "Guá beh tsi̍t hūn tshài-thâu-kué, tsi̍t tè nn̄g-piánn.",
+                  hanzi: "我欲一份菜頭粿、一塊卵餅。",
+                  mandarin: "我要一份蘿蔔糕、一塊蛋餅。",
+                  dictWord: "卵餅",
+                  isCorrect: false,
+                  feedback: "這是早餐店點餐喔！在診所櫃檯請說「我欲掛號，這是我的健保卡」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Kin-á-ji̍t tó-uī bô sóng-khuài?",
+              npcHanzi: "今仔日佗位無爽快？",
+              npcMandarin: "今天哪裡不舒服？",
+              npcWords: ["無爽快"],
+              prompt: "👉 第 2 回合（描述感冒症狀）：告訴醫師你「一直咳嗽，還有點發燒」：",
+              options: [
+                {
+                  tailo: "Guá it-ti̍t sàu, koh ū tām-po̍h-á huat-sio.",
+                  hanzi: "我一直嗽，閣有淡薄仔發燒。",
+                  mandarin: "我一直咳嗽，還有點發燒。",
+                  dictWord: "嗽",
+                  isCorrect: true,
+                  feedback: "表達得非常精準！「嗽（sàu）」＝咳嗽，「淡薄仔（tām-po̍h-á）」＝一點點。"
+                },
+                {
+                  tailo: "Ū-iūnn tsiânn tsínn! Tshiánn-mn̄g tsi̍t tâi-kin guā-tsē tsînn?",
+                  hanzi: "有樣誠茈！請問一台斤偌濟錢？",
+                  mandarin: "看起來很新鮮！請問一台斤多少錢？",
+                  dictWord: "茈",
+                  isCorrect: false,
+                  feedback: "醫師問你哪裡「無爽快（不舒服）」喔！要回答「我一直嗽，閣有淡薄仔發燒」。"
+                },
+                {
+                  tailo: "Uì tsia ti̍t-ti̍t kiânn, kàu thâu-tsîng tshinn-âng-ting.",
+                  hanzi: "對遮直直行，到頭前青紅燈。",
+                  mandarin: "從這裡直直走，到前面紅綠燈。",
+                  dictWord: "直直",
+                  isCorrect: false,
+                  feedback: "這是報路的句子喔！告訴醫師你的症狀吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Pak-tóo kám ē thiànn? Ū làu-sái--bô?",
+              npcHanzi: "腹肚敢會疼？有落屎無？",
+              npcMandarin: "肚子會不會痛？有拉肚子嗎？",
+              npcWords: ["腹肚", "落屎"],
+              prompt: "👉 第 3 回合（回答腸胃狀況）：回應醫師「肚子有點痛，全身無力」：",
+              options: [
+                {
+                  tailo: "Pak-tóo sió-khuá-á thiànn, kui-sin-khu bô-la̍t.",
+                  hanzi: "腹肚小可仔疼，規身軀無力。",
+                  mandarin: "肚子有點痛，全身無力。",
+                  dictWord: "腹肚",
+                  isCorrect: true,
+                  feedback: "太道地了！「腹肚（pak-tóo）」＝肚子，「規身軀（kui-sin-khu）」＝全身，讓醫師立刻掌握病情。"
+                },
+                {
+                  tailo: "Tsi̍t pue bo̍k-kue gû-ling, tsió-ping puànn-thn̂g, to-siā!",
+                  hanzi: "一杯木瓜牛奶，少冰半糖，多謝！",
+                  mandarin: "一杯木瓜牛奶，少冰半糖，謝謝！",
+                  dictWord: "木瓜",
+                  isCorrect: false,
+                  feedback: "肚子痛的時候先別喝冰木瓜牛奶啦！回應醫師「腹肚小可仔疼，規身軀無力」。"
+                },
+                {
+                  tailo: "Thâu-ke gâu tsò-sing-lí, to-siā!",
+                  hanzi: "頭家𠢕做生理，多謝！",
+                  mandarin: "老闆真會做生意，謝謝！",
+                  dictWord: "做生理",
+                  isCorrect: false,
+                  feedback: "這是誇獎夜市老闆的話喔！回答醫師關於「腹肚」的狀況吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Guá khui sann kang io̍h-á hōo lí, ài ē-kì-tit sann-tǹg pn̄g-āu tsia̍h io̍h-á!",
+              npcHanzi: "我開三工藥仔予你，愛會記得三頓飯後食藥仔！",
+              npcMandarin: "我開三天藥給你，要記得三餐飯後吃藥！",
+              npcWords: ["藥仔", "會記得"],
+              prompt: "👉 第 4 回合（確認用藥方式）：複述醫師交代「好，我知道了，三餐飯後吃藥」：",
+              options: [
+                {
+                  tailo: "Hó, guá tsai-iánn--ah, sann-tǹg pn̄g-āu tsia̍h io̍h-á.",
+                  hanzi: "好，我知影矣，三頓飯後食藥仔。",
+                  mandarin: "好，我知道了，三餐飯後吃藥。",
+                  dictWord: "藥仔",
+                  isCorrect: true,
+                  feedback: "完全正確！「我知影矣（guá tsai-iánn--ah）」＝我知道了，「三頓飯後食藥仔」＝三餐飯後吃藥。"
+                },
+                {
+                  tailo: "Sió-khuá-á hiam tiō hó, to-siā!",
+                  hanzi: "小可仔薟就好，多謝！",
+                  mandarin: "微辣就好，謝謝！",
+                  dictWord: "薟",
+                  isCorrect: false,
+                  feedback: "藥粉不用加辣啦！複述醫囑說「好，我知影矣，三頓飯後食藥仔」。"
+                },
+                {
+                  tailo: "Guá ū gîn-kak-á, gōo-tsa̍p khoo hōo lí.",
+                  hanzi: "我有銀角仔，五十箍予你。",
+                  mandarin: "我有零錢，五十元給你。",
+                  dictWord: "銀角仔",
+                  isCorrect: false,
+                  feedback: "先跟醫師確認吃藥時間再領藥喔！請選「好，我知影矣，三頓飯後食藥仔」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Io̍h-á tī tsia, ke lim sio-kún-tsuí, hioh-khùn!",
+              npcHanzi: "藥仔佇遮，加啉燒滾水、歇睏！",
+              npcMandarin: "藥在這裡，多喝溫開水、休息！",
+              npcWords: ["藥仔", "滾水", "歇睏"],
+              prompt: "👉 第 5 回合（領藥道謝）：接過藥袋並禮貌向護理師道謝：",
+              options: [
+                {
+                  tailo: "To-siā hōo-lí-su!",
+                  hanzi: "多謝護理師！",
+                  mandarin: "謝謝護理師！",
+                  dictWord: "護理師",
+                  isCorrect: true,
+                  feedback: "恭喜完成「去病院」關卡！一句親切的「多謝護理師！」，溫暖整個診所。"
+                },
+                {
+                  tailo: "Tī tsia tsia̍h, lô-la̍t!",
+                  hanzi: "佇遮食，勞力！",
+                  mandarin: "在這裡吃（內用），謝謝！",
+                  dictWord: "佇遮食",
+                  isCorrect: false,
+                  feedback: "領藥袋不用說內用啦！禮貌地向護理師說「多謝護理師！」吧。"
+                },
+                {
+                  tailo: "Kàu tshinn-âng-ting uat tsiànn-tshiú-pîng.",
+                  hanzi: "到青紅燈斡正手爿。",
+                  mandarin: "到紅綠燈右轉。",
+                  dictWord: "正手爿",
+                  isCorrect: false,
+                  feedback: "這是右轉報路的話喔！領完藥跟護理師說聲「多謝護理師！」。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "directions",
+          title: "🗺️ 街仔邊問路",
+          subtitle: "台灣阿伯｜歹勢借問、閣來咧、青紅燈",
+          npcName: "熱心台灣阿伯",
+          npcRole: "在巷口乘涼、熱心指路的在地阿伯",
+          npcEmoji: "👴",
+          flashcards: ["歹勢", "借問", "直直", "青紅燈", "閣來", "倒手爿", "正手爿", "便所"],
+          starterChips: [
+            "阿伯歹勢，借問一下。",
+            "閣來咧？愛斡佗一爿？",
+            "請問便所佇佗位？",
+            "多謝阿伯，勞力！"
+          ],
+          rounds: [
+            {
+              npcTailo: "Siàu-liân--ê, ū tāi-tsì--bô?",
+              npcHanzi: "少年咧，有代誌無？",
+              npcMandarin: "年輕人，有什麼事嗎？",
+              npcWords: [],
+              prompt: "👉 第 1 回合（禮貌問路開場）：想向路口阿伯問路，最有禮貌的開場白是：",
+              options: [
+                {
+                  tailo: "A-peh pháinn-sè, tsioh-mn̄g--tsi̍t-ē.",
+                  hanzi: "阿伯歹勢，借問一下。",
+                  mandarin: "阿伯不好意思，請問一下。",
+                  dictWord: "歹勢",
+                  isCorrect: true,
+                  feedback: "超有禮貌！「阿伯歹勢，借問一下」一出口，台灣長輩一定熱心幫你指路到底！"
+                },
+                {
+                  tailo: "Mài tsham iân-sui, lô-la̍t!",
+                  hanzi: "莫摻芫荽，勞力！",
+                  mandarin: "不要加香菜，謝謝！",
+                  dictWord: "芫荽",
+                  isCorrect: false,
+                  feedback: "阿伯沒有賣麵線啦！問路要先說「阿伯歹勢，借問一下」。"
+                },
+                {
+                  tailo: "Thâu-ke-niû gâu-tsá! Kin-á-ji̍t ū siánn-mih tshài?",
+                  hanzi: "頭家娘𠢕早！今仔日有啥物菜？",
+                  mandarin: "老闆娘早安！今天有什麼菜？",
+                  dictWord: "頭家娘",
+                  isCorrect: false,
+                  feedback: "阿伯不是菜市場頭家娘喔！問路請說「阿伯歹勢，借問一下」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Uì tsia ti̍t-ti̍t kiânn, kàu thâu-tsîng tshinn-âng-ting.",
+              npcHanzi: "對遮直直行，到頭前青紅燈。",
+              npcMandarin: "從這裡直直走，到前面紅綠燈。",
+              npcWords: ["直直", "青紅燈"],
+              prompt: "👉 第 2 回合（聽懂直走並追問）：聽懂阿伯說直走到紅綠燈後，追問「然後呢？要轉哪一邊？」：",
+              options: [
+                {
+                  tailo: "Koh-lâi--leh? Ài uat tó tsi̍t-pîng?",
+                  hanzi: "閣來咧？愛斡佗一爿？",
+                  mandarin: "然後呢？要轉哪一邊？",
+                  dictWord: "閣來",
+                  isCorrect: true,
+                  feedback: "太道地了！「閣來咧（koh-lâi--leh）」＝然後呢，「斡佗一爿（uat tó tsi̍t-pîng）」＝轉哪一邊！"
+                },
+                {
+                  tailo: "Guá it-ti̍t sàu, koh ū tām-po̍h-á huat-sio.",
+                  hanzi: "我一直嗽，閣有淡薄仔發燒。",
+                  mandarin: "我一直咳嗽，還有點發燒。",
+                  dictWord: "嗽",
+                  isCorrect: false,
+                  feedback: "這是看診描述症狀喔！繼續問路線要說「閣來咧？愛斡佗一爿？」。"
+                },
+                {
+                  tailo: "Peh-tsa̍p khoo hōo lí, lô-la̍t!",
+                  hanzi: "八十箍予你，勞力！",
+                  mandarin: "八十元給你，謝謝！",
+                  dictWord: "勞力",
+                  isCorrect: false,
+                  feedback: "阿伯熱情指路不收錢啦！追問下一步請說「閣來咧？愛斡佗一爿？」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Kàu tshinn-âng-ting uat tò-tshiú-pîng, tiō khuànn-tio̍h--ah!",
+              npcHanzi: "到青紅燈斡倒手爿，就看著矣！",
+              npcMandarin: "到紅綠燈左轉，就看到了！",
+              npcWords: ["青紅燈", "倒手爿"],
+              prompt: "👉 第 3 回合（確認左轉方向）：複述阿伯的話確認「是到紅綠燈左轉對嗎？」：",
+              options: [
+                {
+                  tailo: "Sī kàu tshinn-âng-ting uat tò-tshiú-pîng tsiū tio̍h--ah, sī--bô?",
+                  hanzi: "是到青紅燈斡倒手爿就著矣，是無？",
+                  mandarin: "是到紅綠燈左轉就對了，是嗎？",
+                  dictWord: "倒手爿",
+                  isCorrect: true,
+                  feedback: "沒錯！「倒手爿（tò-tshiú-pîng）」就是左邊，複述確認路線最不容易走錯。"
+                },
+                {
+                  tailo: "Guá beh tsi̍t lia̍p ko-lê-tshài, nn̄g pé ìng-tshài.",
+                  hanzi: "我欲一粒高麗菜、兩把蕹菜。",
+                  mandarin: "我要一顆高麗菜、兩把空心菜。",
+                  dictWord: "蕹菜",
+                  isCorrect: false,
+                  feedback: "這是在菜市場買菜喔！確認左轉方向請選「是到青紅燈斡倒手爿就著矣，是無？」。"
+                },
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "健保卡",
+                  isCorrect: false,
+                  feedback: "阿伯不是診所櫃檯喔！確認「倒手爿（左邊）」的方向吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Tio̍h! Nā beh khì tshài-tshī-á, koh uat tsiànn-tshiú-pîng.",
+              npcHanzi: "著！若欲去菜市仔，閣斡正手爿。",
+              npcMandarin: "對！如果要去菜市場，再右轉。",
+              npcWords: ["正手爿"],
+              prompt: "👉 第 4 回合（記住右轉指示）：聽懂阿伯補充「要去菜市場要右轉」，回應謝謝：",
+              options: [
+                {
+                  tailo: "Hó, uat tsiànn-tshiú-pîng khì tshài-tshī-á, to-siā a-peh!",
+                  hanzi: "好，斡正手爿去菜市仔，多謝阿伯！",
+                  mandarin: "好，右轉去菜市場，謝謝阿伯！",
+                  dictWord: "正手爿",
+                  isCorrect: true,
+                  feedback: "反應超快！「正手爿（tsiànn-tshiú-pîng）」＝右邊，跟「倒手爿（左邊）」完美區分！"
+                },
+                {
+                  tailo: "Sió-khuá-á hiam tiō hó, to-siā!",
+                  hanzi: "小可仔薟就好，多謝！",
+                  mandarin: "微辣就好，謝謝！",
+                  dictWord: "薟",
+                  isCorrect: false,
+                  feedback: "這是點小吃調辣度的句子喔！記住右轉是「斡正手爿」。"
+                },
+                {
+                  tailo: "Ài ē-kì-tit sann-tǹg pn̄g-āu tsia̍h io̍h-á.",
+                  hanzi: "愛會記得三頓飯後食藥仔。",
+                  mandarin: "要記得三餐飯後吃藥。",
+                  dictWord: "會記得",
+                  isCorrect: false,
+                  feedback: "這是醫師叮嚀吃藥的話喔！回應阿伯「好，斡正手爿去菜市仔，多謝阿伯！」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Bián kheh-khì! Koh ū siánn-mih beh mn̄g--bô?",
+              npcHanzi: "免客氣！閣有啥物欲問無？",
+              npcMandarin: "不客氣！還有什麼要問的嗎？",
+              npcWords: [],
+              prompt: "👉 第 5 回合（詢問洗手間位置）：順便禮貌詢問阿伯「請問廁所在哪裡？」：",
+              options: [
+                {
+                  tailo: "Tshiánn-mn̄g piān-sóo tī tó-uī?",
+                  hanzi: "請問便所佇佗位？",
+                  mandarin: "請問廁所在哪裡？",
+                  dictWord: "便所",
+                  isCorrect: true,
+                  feedback: "恭喜完成「街仔邊問路」關卡！「便所佇佗位（piān-sóo tī tó-uī）」出門在外必學！"
+                },
+                {
+                  tailo: "Tī tsia tsia̍h, lô-la̍t!",
+                  hanzi: "佇遮食，勞力！",
+                  mandarin: "在這裡吃（內用），謝謝！",
+                  dictWord: "佇遮食",
+                  isCorrect: false,
+                  feedback: "問廁所位置要說「請問便所佇佗位？」喔。"
+                },
+                {
+                  tailo: "Thâu-ke gâu tsò-sing-lí, to-siā!",
+                  hanzi: "頭家𠢕做生理，多謝！",
+                  mandarin: "老闆真會做生意，謝謝！",
+                  dictWord: "做生理",
+                  isCorrect: false,
+                  feedback: "阿伯沒有在擺攤做生意啦！問洗手間請說「請問便所佇佗位？」。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "nightmarket",
+          title: "🏮 踅夜市",
+          subtitle: "少年頭家｜蚵仔煎、小可仔薟、芫荽",
+          npcName: "夜市少年頭家",
+          npcRole: "手腳俐落、熱情招呼的台灣夜市攤位老闆",
+          npcEmoji: "🏮",
+          flashcards: ["蚵仔煎", "紲喙", "臭豆腐", "薟", "芫荽", "邊仔", "木瓜", "做生理"],
+          starterChips: [
+            "頭家，我欲一份蚵仔煎、一份臭豆腐。",
+            "小可仔薟就好，多謝！",
+            "莫摻芫荽，勞力！",
+            "頭家𠢕做生理，多謝！"
+          ],
+          rounds: [
+            {
+              npcTailo: "Lâi--ooh lâi--ooh! Lán tsia ū hiān-tsian ô-á-tsian, ē suà-tshuì ê tshàu-tāu-hū, beh tsia̍h siánn?",
+              npcHanzi: "來喔來喔！咱遮有現煎蚵仔煎、會紲喙的臭豆腐，欲食啥？",
+              npcMandarin: "來喔來喔！我們這裡有現煎蚵仔煎、順口刷嘴的臭豆腐，要吃什麼？",
+              npcWords: ["蚵仔煎", "紲喙", "臭豆腐"],
+              prompt: "👉 第 1 回合（夜市點小吃）：向老闆點「一份蚵仔煎、一份臭豆腐」：",
+              options: [
+                {
+                  tailo: "Thâu-ke, guá beh tsi̍t hūn ô-á-tsian, tsi̍t hūn tshàu-tāu-hū.",
+                  hanzi: "頭家，我欲一份蚵仔煎、一份臭豆腐。",
+                  mandarin: "老闆，我要一份蚵仔煎、一份臭豆腐。",
+                  dictWord: "蚵仔煎",
+                  isCorrect: true,
+                  feedback: "超道地！「蚵仔煎（ô-á-tsian）」配「臭豆腐（tshàu-tāu-hū）」是踅夜市必吃雙寶！"
+                },
+                {
+                  tailo: "Guá beh tsi̍t lia̍p ko-lê-tshài, nn̄g pé ìng-tshài.",
+                  hanzi: "我欲一粒高麗菜、兩把蕹菜。",
+                  mandarin: "我要一顆高麗菜、兩把空心菜。",
+                  dictWord: "高麗菜",
+                  isCorrect: false,
+                  feedback: "老闆賣的是現煎蚵仔煎跟臭豆腐喔！快點「一份蚵仔煎、一份臭豆腐」吧。"
+                },
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "掛號",
+                  isCorrect: false,
+                  feedback: "逛夜市不用掏健保卡掛號啦！點一份「蚵仔煎」跟「臭豆腐」吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Tshàu-tāu-hū kám beh tsham hiam?",
+              npcHanzi: "臭豆腐敢欲摻薟？",
+              npcMandarin: "臭豆腐要不要加辣？",
+              npcWords: ["臭豆腐", "薟"],
+              prompt: "👉 第 2 回合（客製化辣度）：告訴老闆「微辣就好，謝謝！」：",
+              options: [
+                {
+                  tailo: "Sió-khuá-á hiam tiō hó, to-siā!",
+                  hanzi: "小可仔薟就好，多謝！",
+                  mandarin: "微辣就好，謝謝！",
+                  dictWord: "薟",
+                  isCorrect: true,
+                  feedback: "滿分！台語「辣」說「薟（hiam）」，「小可仔薟（sió-khuá-á hiam）」就是微辣的意思。"
+                },
+                {
+                  tailo: "A-peh pháinn-sè, tsioh-mn̄g--tsi̍t-ē.",
+                  hanzi: "阿伯歹勢，借問一下。",
+                  mandarin: "阿伯不好意思，請問一下。",
+                  dictWord: "借問",
+                  isCorrect: false,
+                  feedback: "老闆在問你要不要加辣喔！請選「小可仔薟就好，多謝！」。"
+                },
+                {
+                  tailo: "Pak-tóo sió-khuá-á thiànn, kui-sin-khu bô-la̍t.",
+                  hanzi: "腹肚小可仔疼，規身軀無力。",
+                  mandarin: "肚子有點痛，全身無力。",
+                  dictWord: "腹肚",
+                  isCorrect: false,
+                  feedback: "這是跟醫師說肚子痛的話喔！跟老闆說「小可仔薟就好，多謝！」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Ô-á-tsian tíng-kuân kám beh tsham iân-sui?",
+              npcHanzi: "蚵仔煎頂懸敢欲摻芫荽？",
+              npcMandarin: "蚵仔煎上面要不要加香菜？",
+              npcWords: ["蚵仔煎", "芫荽"],
+              prompt: "👉 第 3 回合（香菜偏好）：告訴老闆「不要加香菜，謝謝！」：",
+              options: [
+                {
+                  tailo: "Mài tsham iân-sui, lô-la̍t!",
+                  hanzi: "莫摻芫荽，勞力！",
+                  mandarin: "不要加香菜，謝謝！",
+                  dictWord: "芫荽",
+                  isCorrect: true,
+                  feedback: "太標準了！「芫荽（iân-sui）」就是香菜，「莫摻（mài tsham）」就是不要加！"
+                },
+                {
+                  tailo: "Kàu tshinn-âng-ting uat tò-tshiú-pîng.",
+                  hanzi: "到青紅燈斡倒手爿。",
+                  mandarin: "到紅綠燈左轉。",
+                  dictWord: "青紅燈",
+                  isCorrect: false,
+                  feedback: "這不是問路喔！不加香菜要說「莫摻芫荽，勞力！」。"
+                },
+                {
+                  tailo: "Guá beh tsi̍t hūn tshài-thâu-kué, tsi̍t tè nn̄g-piánn.",
+                  hanzi: "我欲一份菜頭粿、一塊卵餅。",
+                  mandarin: "我要一份蘿蔔糕、一塊蛋餅。",
+                  dictWord: "菜頭粿",
+                  isCorrect: false,
+                  feedback: "這裡沒有賣蘿蔔糕跟蛋餅啦！告訴老闆「莫摻芫荽，勞力！」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Pinn-á ím-liāu-tànn mā ū hiān-phah kó-tsiap, kám beh sūn-suà tiám tsi̍t pue?",
+              npcHanzi: "邊仔飲料攤嘛有現打果汁，敢欲順紲點一杯？",
+              npcMandarin: "旁邊飲料攤也有現打果汁，要不要順便點一杯？",
+              npcWords: ["邊仔"],
+              prompt: "👉 第 4 回合（點夜市現打果汁）：點「一杯木瓜牛奶，少冰半糖，謝謝！」：",
+              options: [
+                {
+                  tailo: "Tsi̍t pue bo̍k-kue gû-ling, tsió-ping puànn-thn̂g, to-siā!",
+                  hanzi: "一杯木瓜牛奶，少冰半糖，多謝！",
+                  mandarin: "一杯木瓜牛奶，少冰半糖，謝謝！",
+                  dictWord: "木瓜",
+                  isCorrect: true,
+                  feedback: "超道地！「木瓜牛奶（bo̍k-kue gû-ling）」＋「少冰半糖（tsió-ping puànn-thn̂g）」，夜市點飲料無敵！"
+                },
+                {
+                  tailo: "Guá it-ti̍t sàu, pak-tóo thiànn.",
+                  hanzi: "我一直嗽，腹肚疼。",
+                  mandarin: "我一直咳嗽，肚子痛。",
+                  dictWord: "腹肚",
+                  isCorrect: false,
+                  feedback: "這是看病的症狀喔！點果汁請選「一杯木瓜牛奶，少冰半糖，多謝！」。"
+                },
+                {
+                  tailo: "Tshiánn-mn̄g piān-sóo tī tó-uī?",
+                  hanzi: "請問便所佇佗位？",
+                  mandarin: "請問廁所在哪裡？",
+                  dictWord: "便所",
+                  isCorrect: false,
+                  feedback: "老闆在問你要不要點果汁喔！快點一杯「木瓜牛奶」吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Lóng hó--ah! Lóng-tsóng tsi̍t-pah tshit-tsa̍p khoo!",
+              npcHanzi: "攏好矣！攏總一百七十箍！",
+              npcMandarin: "都好了！總共一百七十元！",
+              npcWords: [],
+              prompt: "👉 第 5 回合（結帳誇讚老闆）：付錢並熱情誇獎老闆「老闆真會做生意，謝謝！」：",
+              options: [
+                {
+                  tailo: "Thâu-ke gâu tsò-sing-lí, to-siā!",
+                  hanzi: "頭家𠢕做生理，多謝！",
+                  mandarin: "老闆真會做生意，謝謝！",
+                  dictWord: "做生理",
+                  isCorrect: true,
+                  feedback: "恭喜完成「踅夜市」關卡！「頭家𠢕做生理，多謝！」最有台灣人情味，老闆聽了超歡喜！"
+                },
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "健保卡",
+                  isCorrect: false,
+                  feedback: "買夜市小吃不用健保卡啦！跟老闆說「頭家𠢕做生理，多謝！」。"
+                },
+                {
+                  tailo: "Koh-lâi--leh? Ài uat tó tsi̍t-pîng?",
+                  hanzi: "閣來咧？愛斡佗一爿？",
+                  mandarin: "然後呢？要轉哪一邊？",
+                  dictWord: "閣來",
+                  isCorrect: false,
+                  feedback: "這是問路的話喔！結帳離開時跟老闆說「頭家𠢕做生理，多謝！」。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "market",
+          title: "🥬 傳統菜市仔",
+          subtitle: "早市頭家娘｜高麗菜、有樣誠茈、銀角仔",
+          npcName: "早市親切頭家娘",
+          npcRole: "嗓門宏亮、最有人情味的傳統市場老闆娘",
+          npcEmoji: "🥬",
+          flashcards: ["踅", "頭家娘", "高麗菜", "蕹菜", "茈", "邊仔", "王梨", "蓮霧", "俗", "銀角仔"],
+          starterChips: [
+            "頭家娘𠢕早！今仔日有啥物菜？",
+            "有樣誠茈！請問一台斤偌濟錢？",
+            "我閣買王梨佮蓮霧，頭家娘算較俗好無？",
+            "我有銀角仔，五十箍予你。"
+          ],
+          rounds: [
+            {
+              npcTailo: "Gâu-tsá! Thàu-tsá tiō lâi se̍h tshài-tshī-á, kin-á-ji̍t beh tsú siánn-mih hó-liāu?",
+              npcHanzi: "𠢕早！透早就來踅菜市仔，今仔日欲煮啥物好料？",
+              npcMandarin: "早安！一大早就來逛菜市場，今天要煮什麼好料？",
+              npcWords: ["𠢕早", "踅"],
+              prompt: "👉 第 1 回合（早市熱情打招呼）：向老闆娘問早並問「今天有什麼菜？」：",
+              options: [
+                {
+                  tailo: "Thâu-ke-niû gâu-tsá! Kin-á-ji̍t ū siánn-mih tshài?",
+                  hanzi: "頭家娘𠢕早！今仔日有啥物菜？",
+                  mandarin: "老闆娘早安！今天有什麼菜？",
+                  dictWord: "頭家娘",
+                  isCorrect: true,
+                  feedback: "太道地了！走進傳統菜市仔先喊「頭家娘𠢕早！」，人情味立刻滿分！"
+                },
+                {
+                  tailo: "Kàu tshinn-âng-ting uat tò-tshiú-pîng.",
+                  hanzi: "到青紅燈斡倒手爿。",
+                  mandarin: "到紅綠燈左轉。",
+                  dictWord: "青紅燈",
+                  isCorrect: false,
+                  feedback: "這是在報路喔！跟菜市場老闆娘打招呼請說「頭家娘𠢕早！今仔日有啥物菜？」。"
+                },
+                {
+                  tailo: "To-siā hōo-lí-su!",
+                  hanzi: "多謝護理師！",
+                  mandarin: "謝謝護理師！",
+                  dictWord: "護理師",
+                  isCorrect: false,
+                  feedback: "這是菜市場頭家娘不是護理師喔！喊聲「頭家娘𠢕早！」吧。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Ko-suann ê ko-lê-tshài, tsāi-tē ê ìng-tshài lóng tú kàu-uī, beh bué kuí pé?",
+              npcHanzi: "高山的高麗菜、在地的蕹菜攏拄到位，欲買幾把？",
+              npcMandarin: "高山的高麗菜、在地的空心菜都剛到貨，要買幾把？",
+              npcWords: ["高麗菜", "蕹菜"],
+              prompt: "👉 第 2 回合（挑選青菜與量詞）：點選「我要一顆高麗菜、兩把空心菜」：",
+              options: [
+                {
+                  tailo: "Guá beh tsi̍t lia̍p ko-lê-tshài, nn̄g pé ìng-tshài.",
+                  hanzi: "我欲一粒高麗菜、兩把蕹菜。",
+                  mandarin: "我要一顆高麗菜、兩把空心菜。",
+                  dictWord: "高麗菜",
+                  isCorrect: true,
+                  feedback: "量詞用得一級棒！高麗菜用「粒（lia̍p）」，蕹菜用「把（pé）」，一聽就是內行人！"
+                },
+                {
+                  tailo: "Lí-hó, guá beh kuà-hō, tse sī guá ê kiān-pó-khah.",
+                  hanzi: "你好，我欲掛號，這是我的健保卡。",
+                  mandarin: "你好，我要掛號，這是我的健保卡。",
+                  dictWord: "掛號",
+                  isCorrect: false,
+                  feedback: "買菜不用健保卡掛號啦！快挑「一粒高麗菜、兩把蕹菜」吧。"
+                },
+                {
+                  tailo: "Mài tsham iân-sui, lô-la̍t!",
+                  hanzi: "莫摻芫荽，勞力！",
+                  mandarin: "不要加香菜，謝謝！",
+                  dictWord: "芫荽",
+                  isCorrect: false,
+                  feedback: "這是買小吃時不加香菜的說法喔！選「我欲一粒高麗菜、兩把蕹菜」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Tse lóng kin-á-ji̍t tsá-khí tú bán--ê, tsuí-nǹg tsuí-nǹg!",
+              npcHanzi: "這攏今仔日早起拄挽的，真茈！",
+              npcMandarin: "這都是今天早上剛採的，很鮮嫩！",
+              npcWords: ["茈"],
+              prompt: "👉 第 3 回合（問斤兩與誇鮮嫩）：誇讚青菜「看起來很鮮嫩」並問「一台斤多少錢？」：",
+              options: [
+                {
+                  tailo: "Ū-iūnn tsiânn tsínn! Tshiánn-mn̄g tsi̍t tâi-kin guā-tsē tsînn?",
+                  hanzi: "有樣誠茈！請問一台斤偌濟錢？",
+                  mandarin: "看起來很鮮嫩！請問一台斤多少錢？",
+                  dictWord: "茈",
+                  isCorrect: true,
+                  feedback: "道地台語正字！「有樣誠茈（ū-iūnn tsiânn tsínn）」形容青菜鮮嫩水靈，搭配「一台斤偌濟錢」超自然！"
+                },
+                {
+                  tailo: "Sió-khuá-á hiam tiō hó, to-siā!",
+                  hanzi: "小可仔薟就好，多謝！",
+                  mandarin: "微辣就好，謝謝！",
+                  dictWord: "薟",
+                  isCorrect: false,
+                  feedback: "生鮮青菜還沒煮不用調辣度喔！問斤兩要說「有樣誠茈！請問一台斤偌濟錢？」。"
+                },
+                {
+                  tailo: "Guá it-ti̍t sàu, koh ū tām-po̍h-á huat-sio.",
+                  hanzi: "我一直嗽，閣有淡薄仔發燒。",
+                  mandarin: "我一直咳嗽，還有點發燒。",
+                  dictWord: "發燒",
+                  isCorrect: false,
+                  feedback: "這是看醫生的症狀描述喔！誇讚青菜請選「有樣誠茈！請問一台斤偌濟錢？」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Ko-lê-tshài tsi̍t kin sann-tsa̍p khoo, pinn-á mā ū ông-lâi kah lián-bū, lóng tsiok tinn!",
+              npcHanzi: "高麗菜一斤三十箍，邊仔嘛有王梨佮蓮霧，攏足甜！",
+              npcMandarin: "高麗菜一斤三十元，旁邊也有鳳梨和蓮霧，都很甜！",
+              npcWords: ["高麗菜", "邊仔", "王梨", "蓮霧"],
+              prompt: "👉 第 4 回合（人情味講價買水果）：順便挑王梨與蓮霧，並撒嬌問「算便宜一點好嗎？」：",
+              options: [
+                {
+                  tailo: "Guá koh bué ông-lâi kah lián-bū, thâu-ke-niû sǹg khah sio̍k hó--bô?",
+                  hanzi: "我閣買王梨佮蓮霧，頭家娘算較俗好無？",
+                  mandarin: "我再買鳳梨和蓮霧，老闆娘算便宜一點好嗎？",
+                  dictWord: "俗",
+                  isCorrect: true,
+                  feedback: "菜市場講價神句！「算較俗好無（sǹg khah sio̍k hó--bô）」嘴巴甜又有禮貌，頭家娘一定阿莎力！"
+                },
+                {
+                  tailo: "Ài ē-kì-tit sann-tǹg pn̄g-āu tsia̍h io̍h-á.",
+                  hanzi: "愛會記得三頓飯後食藥仔。",
+                  mandarin: "要記得三餐飯後吃藥。",
+                  dictWord: "會記得",
+                  isCorrect: false,
+                  feedback: "這是醫師叮嚀吃藥的話喔！買水果講價要說「我閣買王梨佮蓮霧，頭家娘算較俗好無？」。"
+                },
+                {
+                  tailo: "Ti̍t-ti̍t kiânn kàu tshinn-âng-ting.",
+                  hanzi: "直直行到青紅燈。",
+                  mandarin: "直直走到紅綠燈。",
+                  dictWord: "直直",
+                  isCorrect: false,
+                  feedback: "這是報路的方向詞喔！選「我閣買王梨佮蓮霧，頭家娘算較俗好無？」。"
+                }
+              ]
+            },
+            {
+              npcTailo: "Hó--la! Tsit-tsūn sǹg lí gōo-tsa̍p khoo tiō hó!",
+              npcHanzi: "好啦！這陣算你五十箍就好！",
+              npcMandarin: "好啦！這樣算你五十元就好！",
+              npcWords: [],
+              prompt: "👉 第 5 回合（自備零錢結帳）：拿出剛好的五十元硬幣，說「我有零錢，五十元給你」：",
+              options: [
+                {
+                  tailo: "Guá ū gîn-kak-á, gōo-tsa̍p khoo hōo lí.",
+                  hanzi: "我有銀角仔，五十箍予你。",
+                  mandarin: "我有零錢，五十元給你。",
+                  dictWord: "銀角仔",
+                  isCorrect: true,
+                  feedback: "恭喜完成全部 5 大生活情境關卡！自備「銀角仔（gîn-kak-á）」是菜市場頭家娘最喜歡的貼心客人！"
+                },
+                {
+                  tailo: "Tī tsia tsia̍h, lô-la̍t!",
+                  hanzi: "佇遮食，勞力！",
+                  mandarin: "在這裡吃（內用），謝謝！",
+                  dictWord: "佇遮食",
+                  isCorrect: false,
+                  feedback: "生鮮蔬果要帶回家煮啦！付零錢請說「我有銀角仔，五十箍予你」。"
+                },
+                {
+                  tailo: "Tshiánn-mn̄g piān-sóo tī tó-uī?",
+                  hanzi: "請問便所佇佗位？",
+                  mandarin: "請問廁所在哪裡？",
+                  dictWord: "便所",
+                  isCorrect: false,
+                  feedback: "結帳付錢時請說「我有銀角仔，五十箍予你」喔！"
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* ========================================================================
+         4. 應用程式狀態與工具函式 (State & Fisher-Yates Shuffle)
+         ======================================================================== */
+      var state = {
+        scenarioIdx: 0,
+        mode: "quiz", // quiz | chat | cards
+        roundIdx: 0,
+        shuffledOptions: [],
+        answeredIdx: null,
+        exp: 0,
+        streak: 0,
+        showTailo: true,
+        showMandarin: true,
+        selectedWord: "𠢕早",
+        savedWords: ["𠢕早", "佇遮食", "會記得", "青紅燈", "芫荽", "茈", "銀角仔"],
+        cardIdx: 0,
+        cardFlipped: false,
+        chatLogs: {}
+      };
+
+      function shuffleArray(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function prepareRoundOptions() {
+        var sc = SCENARIOS[state.scenarioIdx];
+        if (state.roundIdx < sc.rounds.length) {
+          state.shuffledOptions = shuffleArray(sc.rounds[state.roundIdx].options);
+        } else {
+          state.shuffledOptions = [];
+        }
+        state.answeredIdx = null;
+      }
+
+      function highlightHanzi(hanziText, words) {
+        if (!words || !words.length) return hanziText;
+        var result = hanziText;
+        for (var i = 0; i < words.length; i++) {
+          var w = words[i];
+          if (VOCAB_DB[w]) {
+            var span = '<span class="vocab-token" data-action="inspect-word" data-word="' + w + '">' + w + "</span>";
+            result = result.split(w).join(span);
+          }
+        }
+        return result;
+      }
+
+      function renderMoePill(wordKey, prefixText) {
+        var info = VOCAB_DB[wordKey];
+        if (!info) return "";
+        var label = (prefixText || "") + info.moeQuery + " ↗";
+        return '<a class="moe-pill" href="' + getMoeUrl(info.moeQuery) + '" target="_blank" rel="noopener noreferrer" data-action="moe-link" data-word="' + wordKey + '">🔊 ' + label + "</a>";
+      }
+
+      /* ========================================================================
+         5. UI 渲染引擎 (Render Functions)
+         ======================================================================== */
+      function renderHeaderStats() {
+        document.getElementById("exp-val").textContent = state.exp;
+        document.getElementById("streak-val").textContent = state.streak;
+
+        var btnTailo = document.getElementById("btn-tailo");
+        btnTailo.textContent = "臺羅拼音：" + (state.showTailo ? "開" : "關");
+        btnTailo.className = "toggle-btn" + (state.showTailo ? "" : " off");
+
+        var btnMandarin = document.getElementById("btn-mandarin");
+        btnMandarin.textContent = "華語對照：" + (state.showMandarin ? "開" : "關");
+        btnMandarin.className = "toggle-btn" + (state.showMandarin ? "" : " off");
+
+        var btnSound = document.getElementById("btn-sound");
+        btnSound.textContent = "音效：" + (soundEnabled ? "開" : "關");
+        btnSound.className = "toggle-btn" + (soundEnabled ? "" : " off");
+      }
+
+      function renderScenarioTabs() {
+        var container = document.getElementById("scenario-list");
+        var html = "";
+        for (var i = 0; i < SCENARIOS.length; i++) {
+          var sc = SCENARIOS[i];
+          var activeClass = i === state.scenarioIdx ? " active" : "";
+          html +=
+            '<button type="button" class="scenario-tab' + activeClass + '" data-action="select-scenario" data-idx="' + i + '">' +
+              '<div class="scenario-tab-title"><span>' + sc.title + '</span></div>' +
+              '<div class="scenario-tab-sub">' + sc.subtitle + "</div>" +
+            "</button>";
+        }
+        container.innerHTML = html;
+      }
+
+      function renderModeButtons() {
+        var modes = ["quiz", "chat", "cards"];
+        for (var i = 0; i < modes.length; i++) {
+          var m = modes[i];
+          var el = document.getElementById("mode-" + m);
+          if (el) {
+            el.className = "mode-btn" + (state.mode === m ? " active" : "");
+          }
+        }
+      }
+
+      function renderQuizMode() {
+        var sc = SCENARIOS[state.scenarioIdx];
+        var total = sc.rounds.length;
+        var tailoHide = state.showTailo ? "" : " hidden-line";
+        var mandHide = state.showMandarin ? "" : " hidden-line";
+
+        if (state.roundIdx >= total) {
+          return (
+            '<div class="complete-card">' +
+              '<div class="complete-emoji">🎉</div>' +
+              '<div class="complete-title">恭喜完成「' + sc.title + '」全部 5 回合！</div>' +
+              '<div class="complete-sub">你的台語氣口越來越道地矣！可以再練習一次，或切換到其他生活情境繼續挑戰。</div>' +
+              '<button type="button" class="next-btn" data-action="restart-scenario">🔄 重新挑戰本情境</button>' +
+            "</div>"
+          );
+        }
+
+        var round = sc.rounds[state.roundIdx];
+        var pct = Math.round(((state.roundIdx + 1) / total) * 100);
+        var mainDictWord = (round.npcWords && round.npcWords[0]) || sc.flashcards[0];
+
+        var npcPillsHtml = "";
+        if (round.npcWords && round.npcWords.length) {
+          npcPillsHtml += '<div class="word-pills-row"><span class="word-pills-label">詞彙真人發音：</span>';
+          for (var w = 0; w < round.npcWords.length; w++) {
+            npcPillsHtml += renderMoePill(round.npcWords[w], "");
+          }
+          npcPillsHtml += "</div>";
+        }
+
+        var letters = ["A", "B", "C"];
+        var optsHtml = "";
+        for (var i = 0; i < state.shuffledOptions.length; i++) {
+          var opt = state.shuffledOptions[i];
+          var statusClass = "";
+          if (state.answeredIdx !== null) {
+            if (i === state.answeredIdx) {
+              statusClass = opt.isCorrect ? " correct" : " wrong";
+            } else if (opt.isCorrect) {
+              statusClass = " correct";
+            }
+          }
+          optsHtml +=
+            '<div class="option-card' + statusClass + '" data-action="choose-option" data-opt-idx="' + i + '">' +
+              '<div class="option-left">' +
+                '<div class="option-badge">' + letters[i] + "</div>" +
+                '<div class="option-texts">' +
+                  '<div class="option-tailo' + tailoHide + '">' + opt.tailo + "</div>" +
+                  '<div class="option-hanzi">' + opt.hanzi + "</div>" +
+                  '<div class="option-mandarin' + mandHide + '">' + opt.mandarin + "</div>" +
+                "</div>" +
+              "</div>" +
+              '<div class="option-right">' +
+                renderMoePill(opt.dictWord, "") +
+              "</div>" +
+            "</div>";
+        }
+
+        var fbHtml = "";
+        if (state.answeredIdx !== null) {
+          var chosen = state.shuffledOptions[state.answeredIdx];
+          var isRight = chosen.isCorrect;
+          fbHtml =
+            '<div class="feedback-box' + (isRight ? "" : " wrong-fb") + '">' +
+              '<div class="feedback-title">' + (isRight ? "✅ 答對矣！真有台灣氣口！（+20 EXP）" : "💡 再試看覓！聽看覓道地講法：") + "</div>" +
+              '<div class="feedback-desc">' + chosen.feedback + "</div>" +
+              '<div class="word-pills-row">' + renderMoePill(chosen.dictWord, "教育部發音：") + "</div>" +
+              '<div><button type="button" class="next-btn" data-action="next-round">' +
+                (state.roundIdx + 1 < total ? "下一回合 →" : "完成本關卡結算 🏆") +
+              "</button></div>" +
+            "</div>";
+        }
+
+        return (
+          '<div class="progress-row">' +
+            '<span>第 ' + (state.roundIdx + 1) + " / " + total + " 回合</span>" +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+          "</div>" +
+          '<div class="npc-box">' +
+            '<div class="npc-header">' +
+              '<div class="npc-profile">' +
+                '<div class="npc-avatar">' + sc.npcEmoji + "</div>" +
+                "<div>" +
+                  '<div class="npc-name">' + sc.npcName + "</div>" +
+                  '<div class="npc-role">' + sc.npcRole + "</div>" +
+                "</div>" +
+              "</div>" +
+              renderMoePill(mainDictWord, "教育部發音：") +
+            "</div>" +
+            '<div class="speech-bubble">' +
+              '<div class="tailo-line' + tailoHide + '">' + round.npcTailo + "</div>" +
+              '<div class="hanzi-line">' + highlightHanzi(round.npcHanzi, round.npcWords) + "</div>" +
+              '<div class="mandarin-line' + mandHide + '">華語對照：' + round.npcMandarin + "</div>" +
+              npcPillsHtml +
+            "</div>" +
+          "</div>" +
+          '<div class="prompt-title">' + round.prompt + "</div>" +
+          '<div class="options-grid">' + optsHtml + "</div>" +
+          fbHtml
+        );
+      }
+
+      function ensureChatHistory(sc) {
+        if (!state.chatLogs[sc.id]) {
+          var first = sc.rounds[0];
+          state.chatLogs[sc.id] = [
+            {
+              sender: "npc",
+              tailo: first.npcTailo,
+              hanzi: first.npcHanzi,
+              mandarin: first.npcMandarin,
+              word: (first.npcWords && first.npcWords[0]) || sc.flashcards[0]
+            }
+          ];
+        }
+        return state.chatLogs[sc.id];
+      }
+
+      function generateNpcReply(scId, userText) {
+        var t = userText;
+        if (scId === "breakfast") {
+          if (t.indexOf("菜頭粿") !== -1 || t.indexOf("卵餅") !== -1 || t.indexOf("豆奶") !== -1) {
+            return {
+              tailo: "Hó--ah! Beh tī tsia tsia̍h ia̍h-sī tsah-tsáu?",
+              hanzi: "好矣！欲佇遮食抑是紮走？",
+              mandarin: "好啊！要在這裡吃還是外帶？",
+              word: "佇遮食"
+            };
+          }
+          if (t.indexOf("佇遮") !== -1 || t.indexOf("內用") !== -1) {
+            return {
+              tailo: "Lóng hó--ah! Lóng-tsóng peh-tsa̍p khoo, lô-la̍t!",
+              hanzi: "攏好矣！攏總八十箍，勞力！",
+              mandarin: "都好了！總共八十元，謝謝！",
+              word: "勞力"
+            };
+          }
+          if (t.indexOf("偌濟") !== -1 || t.indexOf("多少") !== -1) {
+            return {
+              tailo: "Lóng-tsóng peh-tsa̍p khoo, to-siā!",
+              hanzi: "攏總八十箍，多謝！",
+              mandarin: "總共八十元，謝謝！",
+              word: "偌濟錢"
+            };
+          }
+          return {
+            tailo: "Gâu-tsá! Kin-á-ji̍t beh tsia̍h tshài-thâu-kué ia̍h-sī nn̄g-piánn?",
+            hanzi: "𠢕早！今仔日欲食菜頭粿抑是卵餅？",
+            mandarin: "早安！今天要吃蘿蔔糕還是蛋餅？",
+            word: "菜頭粿"
+          };
+        }
+
+        if (scId === "hospital") {
+          if (t.indexOf("掛號") !== -1 || t.indexOf("健保卡") !== -1) {
+            return {
+              tailo: "Hó, kuà-hō hó--ah! Kin-á-ji̍t tó-uī bô sóng-khuài?",
+              hanzi: "好，掛號好矣！今仔日佗位無爽快？",
+              mandarin: "好，掛號好了！今天哪裡不舒服？",
+              word: "無爽快"
+            };
+          }
+          if (t.indexOf("落屎") !== -1 || t.indexOf("腹肚") !== -1) {
+            return {
+              tailo: "Ài ē-kì-tit sann-tǹg pn̄g-āu tsia̍h io̍h-á, ke lim sio-kún-tsuí, hioh-khùn!",
+              hanzi: "愛會記得三頓飯後食藥仔，加啉燒滾水、歇睏！",
+              mandarin: "要記得三餐飯後吃藥，多喝溫開水、休息！",
+              word: "落屎"
+            };
+          }
+          if (t.indexOf("護理師") !== -1 || t.indexOf("多謝") !== -1) {
+            return {
+              tailo: "Bián kheh-khì! Io̍h-á tī tsia, ke lim sio-kún-tsuí, hioh-khùn!",
+              hanzi: "免客氣！藥仔佇遮，加啉燒滾水、歇睏！",
+              mandarin: "不客氣！藥在這裡，多喝溫開水、休息！",
+              word: "護理師"
+            };
+          }
+          return {
+            tailo: "Guá khui sann kang io̍h-á hōo lí, ài ē-kì-tit sann-tǹg pn̄g-āu tsia̍h io̍h-á!",
+            hanzi: "我開三工藥仔予你，愛會記得三頓飯後食藥仔！",
+            mandarin: "我開三天藥給你，要記得三餐飯後吃藥！",
+            word: "會記得"
+          };
+        }
+
+        if (scId === "directions") {
+          if (t.indexOf("閣來") !== -1 || t.indexOf("佗一爿") !== -1) {
+            return {
+              tailo: "Kàu tshinn-âng-ting uat tò-tshiú-pîng, tiō khuànn-tio̍h--ah!",
+              hanzi: "到青紅燈斡倒手爿，就看著矣！",
+              mandarin: "到紅綠燈左轉，就看到了！",
+              word: "倒手爿"
+            };
+          }
+          if (t.indexOf("便所") !== -1) {
+            return {
+              tailo: "Piān-sóo tī thâu-tsîng tshinn-âng-ting uat tsiànn-tshiú-pîng!",
+              hanzi: "便所佇頭前青紅燈斡正手爿！",
+              mandarin: "廁所在前面紅綠燈右轉！",
+              word: "便所"
+            };
+          }
+          return {
+            tailo: "Uì tsia ti̍t-ti̍t kiânn, kàu thâu-tsîng tshinn-âng-ting.",
+            hanzi: "對遮直直行，到頭前青紅燈。",
+            mandarin: "從這裡直直走，到前面紅綠燈。",
+            word: "青紅燈"
+          };
+        }
+
+        if (scId === "nightmarket") {
+          if (t.indexOf("薟") !== -1 || t.indexOf("芫荽") !== -1) {
+            return {
+              tailo: "Hó--ah! Sió-khuá-á hiam, mài tsham iân-sui, lóng hó--ah!",
+              hanzi: "好矣！小可仔薟，莫摻芫荽，攏好矣！",
+              mandarin: "好了！微辣，不要加香菜，都好了！",
+              word: "芫荽"
+            };
+          }
+          if (t.indexOf("生理") !== -1 || t.indexOf("多謝") !== -1) {
+            return {
+              tailo: "To-siā! Āu-pái koh lâi se̍h iā-tshī!",
+              hanzi: "多謝！後擺閣來踅夜市！",
+              mandarin: "謝謝！下次再來逛夜市！",
+              word: "做生理"
+            };
+          }
+          return {
+            tailo: "Hó--ah! Ō-á-tsian kám beh tsham iân-sui? Pinn-á mā ū bo̍k-kue gû-ling!",
+            hanzi: "好矣！蚵仔煎敢欲摻芫荽？邊仔嘛有木瓜牛奶！",
+            mandarin: "好啊！蚵仔煎要不要加香菜？旁邊也有木瓜牛奶！",
+            word: "蚵仔煎"
+          };
+        }
+
+        if (t.indexOf("俗") !== -1 || t.indexOf("王梨") !== -1) {
+          return {
+            tailo: "Hó--la! Tsit-tsūn sǹg lí gōo-tsa̍p khoo tiō hó!",
+            hanzi: "好啦！這陣算你五十箍就好！",
+            mandarin: "好啦！這樣算你五十元就好！",
+            word: "銀角仔"
+          };
+        }
+        return {
+          tailo: "Ko-lê-tshài tsi̍t kin sann-tsa̍p khoo, pinn-á mā ū ông-lâi kah lián-bū, ū-iūnn tsiânn tsínn!",
+          hanzi: "高麗菜一斤三十箍，邊仔嘛有王梨佮蓮霧，有樣誠茈！",
+          mandarin: "高麗菜一斤三十元，旁邊也有鳳梨和蓮霧，看起來很鮮嫩！",
+          word: "茈"
+        };
+      }
+
+      function renderChatMode() {
+        var sc = SCENARIOS[state.scenarioIdx];
+        var logs = ensureChatHistory(sc);
+        var tailoHide = state.showTailo ? "" : " hidden-line";
+        var mandHide = state.showMandarin ? "" : " hidden-line";
+
+        var msgsHtml = "";
+        for (var i = 0; i < logs.length; i++) {
+          var m = logs[i];
+          if (m.sender === "npc") {
+            msgsHtml +=
+              '<div class="chat-msg npc">' +
+                '<div class="option-tailo' + tailoHide + '">' + m.tailo + "</div>" +
+                '<div style="font-weight:800;font-size:15.5px;">' + m.hanzi + "</div>" +
+                '<div class="option-mandarin' + mandHide + '" style="margin-bottom:6px;">' + m.mandarin + "</div>" +
+                renderMoePill(m.word, "") +
+              "</div>";
+          } else {
+            msgsHtml +=
+              '<div class="chat-msg user">' +
+                '<div style="font-weight:700;font-size:15px;">' + m.hanzi + "</div>" +
+              "</div>";
+          }
+        }
+
+        var chipsHtml = "";
+        for (var c = 0; c < sc.starterChips.length; c++) {
+          chipsHtml +=
+            '<button type="button" class="chip-btn" data-action="send-chip" data-text="' + sc.starterChips[c] + '">' +
+              sc.starterChips[c] +
+            "</button>";
+        }
+
+        return (
+          '<div class="prompt-title">🤖 與「' + sc.npcName + '」自由台語對話練習：</div>' +
+          '<div class="chat-window" id="chat-window">' + msgsHtml + "</div>" +
+          '<div class="chips-wrap">' + chipsHtml + "</div>" +
+          '<div class="chat-input-row">' +
+            '<input type="text" class="chat-input" id="chat-input" placeholder="輸入台語漢字或點擊上方快捷句..." />' +
+            '<button type="button" class="chat-send-btn" data-action="send-chat">送出</button>' +
+          "</div>"
+        );
+      }
+
+      function renderCardsMode() {
+        var sc = SCENARIOS[state.scenarioIdx];
+        var deck = sc.flashcards;
+        if (state.cardIdx >= deck.length) state.cardIdx = 0;
+        var wordKey = deck[state.cardIdx];
+        var info = VOCAB_DB[wordKey];
+
+        return (
+          '<div class="progress-row">' +
+            '<span>' + sc.title + " 隨身單字卡（第 " + (state.cardIdx + 1) + " / " + deck.length + " 張）</span>" +
+          "</div>" +
+          '<div class="flashcard-stage">' +
+            '<div class="flashcard-inner' + (state.cardFlipped ? " flipped" : "") + '" data-action="flip-card">' +
+              '<div class="flashcard-face">' +
+                '<div class="fc-word">' + info.word + "</div>" +
+                '<div class="fc-tailo">' + info.tailo + "</div>" +
+                '<div class="fc-hint">👆 點擊卡片翻面看華語釋義與發音</div>' +
+              "</div>" +
+              '<div class="flashcard-face flashcard-back">' +
+                '<div class="fc-word" style="font-size:24px;">' + info.meaning + "</div>" +
+                '<div class="fc-tailo" style="font-size:13.5px;">' + info.tones + "</div>" +
+                '<div style="font-size:13px;color:var(--text-main);max-width:420px;">' + info.tip + "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="fc-controls">' +
+            '<button type="button" class="mode-btn" data-action="prev-card">← 上一張</button>' +
+            renderMoePill(wordKey, "教育部發音：") +
+            '<button type="button" class="mode-btn" data-action="card-known">✅ 我記起來矣（+10 EXP）</button>' +
+            '<button type="button" class="mode-btn" data-action="next-card">下一張 →</button>' +
+          "</div>"
+        );
+      }
+
+      function renderInspector() {
+        var info = VOCAB_DB[state.selectedWord] || VOCAB_DB["𠢕早"];
+        var isSaved = state.savedWords.indexOf(info.word) !== -1;
+
+        document.getElementById("inspector-body").innerHTML =
+          '<div class="vocab-detail-box">' +
+            '<div class="vd-word">' + info.word + "</div>" +
+            '<div class="vd-tailo">' + info.tailo + "</div>" +
+            '<div class="vd-tones">音節聲調：' + info.tones + "</div>" +
+            '<div class="vd-meaning">華語釋義：' + info.meaning + "</div>" +
+            '<div class="vd-tip">💡 道地氣口小撇步：' + info.tip + "</div>" +
+            '<div class="vd-actions">' +
+              '<a class="vd-dict-btn" href="' + getMoeUrl(info.moeQuery) + '" target="_blank" rel="noopener noreferrer" data-action="moe-link" data-word="' + info.word + '">' +
+                "🔊 前往教育部辭典聽「" + info.moeQuery + "」發音 ↗" +
+              "</a>" +
+              '<button type="button" class="vd-save-btn' + (isSaved ? " saved" : "") + '" data-action="toggle-save-word" data-word="' + info.word + '">' +
+                (isSaved ? "✓ 已加入單字卡筆記本（點擊移除）" : "+ 加入單字卡筆記本") +
+              "</button>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("saved-count").textContent = state.savedWords.length;
+        var tagsHtml = "";
+        for (var i = 0; i < state.savedWords.length; i++) {
+          var sw = state.savedWords[i];
+          tagsHtml += '<button type="button" class="saved-tag" data-action="inspect-word" data-word="' + sw + '">' + sw + "</button>";
+        }
+        document.getElementById("saved-list").innerHTML = tagsHtml;
+      }
+
+      function renderAll() {
+        renderHeaderStats();
+        renderScenarioTabs();
+        renderModeButtons();
+
+        var bodyEl = document.getElementById("workspace-body");
+        if (state.mode === "quiz") {
+          bodyEl.innerHTML = renderQuizMode();
+        } else if (state.mode === "chat") {
+          bodyEl.innerHTML = renderChatMode();
+          var cw = document.getElementById("chat-window");
+          if (cw) cw.scrollTop = cw.scrollHeight;
+        } else {
+          bodyEl.innerHTML = renderCardsMode();
+        }
+
+        renderInspector();
+      }
+
+      /* ========================================================================
+         6. 全域事件委派 (Global Event Delegation on document.body)
+         ======================================================================== */
+      document.body.addEventListener("click", function (e) {
+        // 若點擊的是外部辭典連結，更新右側放大鏡詞彙並放行開啟新分頁
+        var moeAnchor = e.target.closest('[data-action="moe-link"]');
+        if (moeAnchor) {
+          var wKey = moeAnchor.getAttribute("data-word");
+          if (wKey && VOCAB_DB[wKey]) {
+            state.selectedWord = wKey;
+            renderInspector();
+          }
+          return;
+        }
+
+        var target = e.target.closest("[data-action]");
+        if (!target) return;
+
+        var action = target.getAttribute("data-action");
+
+        if (action === "toggle-tailo") {
+          state.showTailo = !state.showTailo;
+          renderAll();
+        } else if (action === "toggle-mandarin") {
+          state.showMandarin = !state.showMandarin;
+          renderAll();
+        } else if (action === "toggle-sound") {
+          soundEnabled = !soundEnabled;
+          if (soundEnabled) playSound(true);
+          renderHeaderStats();
+        } else if (action === "test-sound") {
+          playSound(true);
+        } else if (action === "select-scenario") {
+          var idx = parseInt(target.getAttribute("data-idx"), 10);
+          if (!isNaN(idx)) {
+            state.scenarioIdx = idx;
+            state.roundIdx = 0;
+            state.cardIdx = 0;
+            state.cardFlipped = false;
+            state.selectedWord = SCENARIOS[idx].flashcards[0];
+            prepareRoundOptions();
+            renderAll();
+          }
+        } else if (action === "set-mode") {
+          var mode = target.getAttribute("data-mode");
+          if (mode) {
+            state.mode = mode;
+            renderAll();
+          }
+        } else if (action === "choose-option") {
+          var optIdx = parseInt(target.getAttribute("data-opt-idx"), 10);
+          if (isNaN(optIdx) || optIdx < 0 || optIdx >= state.shuffledOptions.length) return;
+
+          var chosen = state.shuffledOptions[optIdx];
+          var wasUnanswered = state.answeredIdx === null;
+          state.answeredIdx = optIdx;
+          state.selectedWord = chosen.dictWord;
+
+          if (chosen.isCorrect) {
+            playSound(true);
+            if (wasUnanswered) {
+              state.exp += 20;
+              state.streak += 1;
+            }
+          } else {
+            playSound(false);
+            if (wasUnanswered) {
+              state.streak = 0;
+            }
+          }
+          renderAll();
+        } else if (action === "next-round") {
+          state.roundIdx += 1;
+          prepareRoundOptions();
+          renderAll();
+        } else if (action === "restart-scenario") {
+          state.roundIdx = 0;
+          prepareRoundOptions();
+          renderAll();
+        } else if (action === "inspect-word") {
+          var word = target.getAttribute("data-word");
+          if (word && VOCAB_DB[word]) {
+            state.selectedWord = word;
+            renderInspector();
+          }
+        } else if (action === "toggle-save-word") {
+          var sw = target.getAttribute("data-word");
+          if (sw) {
+            var pos = state.savedWords.indexOf(sw);
+            if (pos === -1) {
+              state.savedWords.push(sw);
+              playSound(true);
+            } else {
+              state.savedWords.splice(pos, 1);
+            }
+            renderInspector();
+          }
+        } else if (action === "send-chip") {
+          var chipText = target.getAttribute("data-text");
+          handleChatSend(chipText);
+        } else if (action === "send-chat") {
+          var inp = document.getElementById("chat-input");
+          if (inp && inp.value.trim()) {
+            handleChatSend(inp.value.trim());
+          }
+        } else if (action === "flip-card") {
+          state.cardFlipped = !state.cardFlipped;
+          renderAll();
+        } else if (action === "prev-card") {
+          var dLen = SCENARIOS[state.scenarioIdx].flashcards.length;
+          state.cardIdx = (state.cardIdx - 1 + dLen) % dLen;
+          state.cardFlipped = false;
+          state.selectedWord = SCENARIOS[state.scenarioIdx].flashcards[state.cardIdx];
+          renderAll();
+        } else if (action === "next-card") {
+          var dLen2 = SCENARIOS[state.scenarioIdx].flashcards.length;
+          state.cardIdx = (state.cardIdx + 1) % dLen2;
+          state.cardFlipped = false;
+          state.selectedWord = SCENARIOS[state.scenarioIdx].flashcards[state.cardIdx];
+          renderAll();
+        } else if (action === "card-known") {
+          playSound(true);
+          state.exp += 10;
+          var dLen3 = SCENARIOS[state.scenarioIdx].flashcards.length;
+          state.cardIdx = (state.cardIdx + 1) % dLen3;
+          state.cardFlipped = false;
+          state.selectedWord = SCENARIOS[state.scenarioIdx].flashcards[state.cardIdx];
+          renderAll();
+        }
+      });
+
+      function handleChatSend(text) {
+        if (!text) return;
+        var sc = SCENARIOS[state.scenarioIdx];
+        var logs = ensureChatHistory(sc);
+        logs.push({ sender: "user", hanzi: text });
+        var reply = generateNpcReply(sc.id, text);
+        logs.push({
+          sender: "npc",
+          tailo: reply.tailo,
+          hanzi: reply.hanzi,
+          mandarin: reply.mandarin,
+          word: reply.word
+        });
+        state.selectedWord = reply.word;
+        state.exp += 10;
+        playSound(true);
+        renderAll();
+      }
+
+      document.body.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target && e.target.id === "chat-input") {
+          var val = e.target.value.trim();
+          if (val) {
+            handleChatSend(val);
+          }
+        }
+      });
+
+      // 初始化並立即渲染
+      prepareRoundOptions();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
